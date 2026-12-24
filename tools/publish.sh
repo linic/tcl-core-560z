@@ -25,7 +25,7 @@ LOCAL_VERSION=$2
 
 if [ $# -ge 3 ]; then
   CIP_NUMBER=$3
-  if [ ! -z CIP_NUMBER ]; then
+  if [ -n "$CIP_NUMBER" ]; then
     if ! check_is_digit 1 $CIP_NUMBER; then
       echo "CIP_NUMBER is wrong: $CIP_NUMBER. For example, enter 97 if your tar name has something like 4.4.302-cip97."
       exit 4
@@ -63,57 +63,57 @@ KERNEL_ID=$KERNEL_VERSION$LOCAL_VERSION
 RELEASE_VERSION=$KERNEL_VERSION.$TCL_MAJOR_VERSION_NUMBER.$ITERATION_NUMBER
 HOST_RELEASE_DIRECTORY=./release/$RELEASE_VERSION
 
-if [ ! $HOST_RELEASE_DIRECTORY/alsa-modules-$KERNEL_ID.tcz ]; then
+if [ ! -f $HOST_RELEASE_DIRECTORY/alsa-modules-$KERNEL_ID.tcz ]; then
   echo "Please investigate why alsa-modules-$KERNEL_ID.tcz is missing."
   exit 7
 fi
 
-if [ ! $HOST_RELEASE_DIRECTORY/ipv6-netfilter-$KERNEL_ID.tcz ]; then
+if [ ! -f $HOST_RELEASE_DIRECTORY/ipv6-netfilter-$KERNEL_ID.tcz ]; then
   echo "Please investigate why is ipv6-netfilter-$KERNEL_ID.tcz missing."
   exit 8
 fi
 
-if [ ! $HOST_RELEASE_DIRECTORY/net-modules-$KERNEL_ID.tcz ]; then
+if [ ! -f $HOST_RELEASE_DIRECTORY/net-modules-$KERNEL_ID.tcz ]; then
   echo "Please investigate why is net-modules-$KERNEL_ID.tcz missing."
   exit 9
 fi
 
-if [ ! $HOST_RELEASE_DIRECTORY/parport-modules-$KERNEL_ID.tcz ]; then
+if [ ! -f $HOST_RELEASE_DIRECTORY/parport-modules-$KERNEL_ID.tcz ]; then
   echo "Please investigate why is parport-modules-$KERNEL_ID.tcz missing."
   exit 10
 fi
 
-if [ ! $HOST_RELEASE_DIRECTORY/pcmcia-modules-$KERNEL_ID.tcz ]; then
+if [ ! -f $HOST_RELEASE_DIRECTORY/pcmcia-modules-$KERNEL_ID.tcz ]; then
   echo "Please investigate why is pcmcia-modules-$KERNEL_ID.tcz missing."
   exit 11
 fi
 
-if [ ! $HOST_RELEASE_DIRECTORY/usb-modules-$KERNEL_ID.tcz ]; then
+if [ ! -f $HOST_RELEASE_DIRECTORY/usb-modules-$KERNEL_ID.tcz ]; then
   echo "Please investigate why is usb-modules-$KERNEL_ID.tcz missing."
   exit 12
 fi
 
-if [ ! $HOST_RELEASE_DIRECTORY/wireless-$KERNEL_ID.tcz ]; then
+if [ ! -f $HOST_RELEASE_DIRECTORY/wireless-$KERNEL_ID.tcz ]; then
   echo "Please investigate why is wireless-$KERNEL_ID.tcz missing."
   exit 13
 fi
 
-if [ ! $HOST_RELEASE_DIRECTORY/bzImage-$RELEASE_VERSION ]; then
+if [ ! -f $HOST_RELEASE_DIRECTORY/bzImage-$RELEASE_VERSION ]; then
   echo "Please investigate why is bzImage-$RELEASE_VERSION missing."
   exit 14
 fi
 
-if [ ! $HOST_RELEASE_DIRECTORY/core-$RELEASE_VERSION.gz ]; then
+if [ ! -f $HOST_RELEASE_DIRECTORY/core-$RELEASE_VERSION.gz ]; then
   echo "Please investigate why is core-$RELEASE_VERSION.gz missing."
   exit 15
 fi
 
-if [ ! ./configuration/network_directory ]; then
+if [ ! -f ./configuration/network_directory ]; then
   echo "Please create the ./configuration/network_directory from the root directory of the git repo."
   exit 2
 fi
 
-if [ ! ./configuration/network_directory_owner ]; then
+if [ ! -f ./configuration/network_directory_owner ]; then
   echo "Please create the ./configuration/network_directory_owner from the root directory of the git repo."
   exit 2
 fi

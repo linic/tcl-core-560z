@@ -56,24 +56,24 @@ KERNEL_VERSION=$1.$2.$3
 TCL_MAJOR_VERSION_NUMBER=$4
 ITERATION_NUMBER=$5
 
-if [ ! Dockerfile.edit_config ]; then
+if [ ! -f Dockerfile.edit-config ]; then
   echo "Please make sure this folder is the base folder of "\
-    "https://github.com/linic/tcl-core-560z since Dockerfile is "\
+    "https://github.com/linic/tcl-core-560z since Dockerfile.edit-config is "\
     "required."
   exit 10
 fi
 
-if [ ! "tools/pick-config.sh" ]; then
+if [ ! -f tools/pick-config.sh ]; then
   echo "Please make sure this folder is the base folder of "\
     "https://github.com/linic/tcl-core-560z since "\
     "tools/pick-config.sh is required."
   exit 11
 fi
 
-if [ ! echo_sleep ]; then
+if [ ! -f tools/echo_sleep.sh ]; then
   echo "Please make sure this folder is the base folder of "\
     "https://github.com/linic/tcl-core-560z since required "\
-    "file is missing: echo_sleep"
+    "file is missing: tools/echo_sleep.sh"
   exit 12
 fi
 

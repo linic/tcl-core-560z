@@ -63,17 +63,17 @@ KERNEL_VERSION=$N1.$N2.$N3
 # Restore IFS otherwise all commands below will split parameters using dots and will fail.
 IFS=$OLD_IFS
 
-if [ ! Dockerfile.trim ]; then
+if [ ! -f Dockerfile.trim ]; then
   echo "Please make sure this folder is the base folder of "\
     "https://github.com/linic/tcl-core-560z since Dockerfile.trim is "\
     "required."
   exit 8
 fi
 
-if [ ! echo_sleep ]; then
+if [ ! -f tools/echo_sleep.sh ]; then
   echo "Please make sure this folder is the base folder of "\
     "https://github.com/linic/tcl-core-560z since required "\
-    "file is missing: echo_sleep"
+    "file is missing: tools/echo_sleep.sh"
   exit 10
 fi
 
