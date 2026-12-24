@@ -50,6 +50,12 @@ cmd_setup() {
     for d in $BIND_DIRS; do
         mkdir -p "$CHROOT_DIR$d"
     done
+    # What Tiny Core does while it boots, and tce-load needs: where the extensions are and
+    # which user loads them.
+    ln -sfn /tce "$CHROOT_DIR/etc/sysconfig/tcedir"
+    echo tc > "$CHROOT_DIR/etc/sysconfig/tcuser"
+    chown -R 1001:50 "$CHROOT_DIR/usr/local/tce.installed"
+    mkdir -p "$CHROOT_DIR/tmp/tcloop"
     echo "Setup complete. Run 'enter' to start the 32-bit shell."
 }
 
@@ -61,6 +67,9 @@ cmd_mount() {
     if ! grep -q squashfs /proc/filesystems 2>/dev/null; then
         /sbin/modprobe squashfs 2>/dev/null || echo "Warning: could not load squashfs module (tce-load may not work)"
     fi
+
+    # The rootfs has no name server of its own.
+    cp /etc/resolv.conf "$CHROOT_DIR/etc/resolv.conf"
 
     for d in $BIND_DIRS; do
         if is_mounted "$d"; then
@@ -159,8 +168,9 @@ Typical workflow:
   sudo $0 enter          # each session; drops you into a 32-bit /bin/sh
   sudo $0 umount         # when done
 
-Inside the chroot, to load TCZ extensions:
-  tce-load -i /tce/optional/compiletc.tcz
+Inside the chroot, become tc to load extensions (tce-load refuses root):
+  su - tc
+  tce-load -i compiletc
 EOF
         exit 1
         ;;
