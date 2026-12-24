@@ -7,7 +7,7 @@
 # - pcmcia-modules-x.y.z-tinycore-560z.tcz
 # - usb-modules-x.y.z-tinycore-560z.tcz
 # - wireless-x.y.z-tinycore-560z.tcz
-# Patches the cs4236 module.
+# with sound for the CS4237B: see cs4237b/README.md.
 
 # Compatible with regular kernels from
 # https://www.kernel.org/

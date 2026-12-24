@@ -7,16 +7,13 @@ to get a smaller `core.gz` which should start correctly when RAM is a bottleneck
 This will get you a version of tinycore linux which will work with the official
 `NAME-modules-KERNEL.tcz` files like `alsa-modules-KERNEL.tcz`.
 
-If you build your own kernel with the method described below, starting with kernel 6.12.11, some
-`NAME-modules-KERNEL.tcz` files are generated. Starting with 6.13.7.16.6, ipv6-netfilter and wireless .tcz containing
-modules are generated.
+The kernels built here have no modules: `.config-6.18`, for the current 6.18 line, builds everything into
+`bzImage`. The `NAME-modules-KERNEL.tcz` files are still generated, because extensions like `alsa.tcz` ask for
+them, but they only hold a note. A `.config` with modules (`CONFIG_MODULES=y`) puts its modules in them.
 
-If you are on a quest to get sound working on the 560z, I modified the cs4236 driver and put the result in the
-[cs4237b](./cs4237b/) folder. This gets bundled in the `alsa-modules-6.12.11-tinycore-560z.tcz`. Tinycore 14.0 and
-my custom builds before 6.12.11.15.9 would give me `cs4236+ chip detected, but control port 0xffffffff is not valid`.
-It looks like a working version of a driver for the CS4237B specifically on the 560z hasn't existed for a
-long time. All the workarounds I found on the net didn't work for me. More details in another section below.
-I added code changes for 5.10.235 and patches for 6.12.11 and 5.10.235.
+If you are on a quest to get sound working on the 560z, see the [cs4237b](./cs4237b/) folder. Without it, Tiny Core
+says `cs4236+ chip detected, but control port 0xffffffff is not valid`. The 6.18 kernel gets a driver of its own,
+`snd-cs4237b`, and the older kernels get patches for the `cs4236` driver. More details in another section below.
 
 ## Releases Details
 Each release artifacts are built using docker. The docker images which have built them are available on [hub.docker.com at linichotmailca/tcl-core-560z](https://hub.docker.com/r/linichotmailca/tcl-core-560z).
@@ -38,10 +35,10 @@ Each release artifacts are built using docker. The docker images which have buil
 ## Summary
 I originally based my custom kernel on the `.config` of
 [TCL 12.0](http://tinycorelinux.net/12.x/x86/release/src/kernel/config-5.10.3-tinycore).
-I'm now at 6.13.7.16.6. I used `make oldconfig` to move from 5.10.3 to 5.10.232. Then, I moved to 6.12.11 and now to 6.13.7.
+The current one is `.config-6.18`. Each new kernel version is a `make edit`, which runs `make oldconfig` and asks
+about the new options.
 I also used `make menuconfig` to unselect many features and change the processor configuration to Pentium II.
-The jump from 6.12.11 to 6.13.7 was just a `make oldconfig` and I had to answer a couple of questions from the
-oldconfig prompts.
+[docs/config-6.18-trimming.md](./docs/config-6.18-trimming.md) lists what else could go.
 
 ## Why?
 My Thinkpad 560z 64 MB of RAM. As far as my experience goes, TCL Core 14.0 is the last version of TCL which can be
@@ -102,11 +99,9 @@ wasn't there. I tried a bunch of things to make it appear, but it never did. In 
 still disable the quick boot because I run with it disabled and with my modifications
 to the cs4236 driver sound does end up working.
 
-I remove `cport` and `cimage` from the snd cs4236 driver. See files here [cs4237b](./cs4237b/).
-I also simplified and deleted code which would not run because the `chip->hardware` is
-`WSS_HW_CS4237B`. I clarified many variables and methods and added comments. I based my changes
-on the code in the linux kernel 6.12.11. See [cs4237b/patches](./cs4237b/patches/) for patch
-files.
+The [cs4237b](./cs4237b/) folder has two ways around the missing control device. Kernel 6.18 gets `snd-cs4237b`, a
+driver which never uses it. The older kernels get [patches](./cs4237b/patches/) which remove `cport` and `cimage` from
+the `cs4236` driver. [cs4237b/README.md](./cs4237b/README.md) explains both, and how to check sound with a new kernel.
 
 # wifi with rtl8192cu
 Using 5.10.235.16.6 it's possible to get wifi working with an rtl8192 chip. Kernels

@@ -10,8 +10,6 @@ The 560Z has too little RAM to boot recent TinyCore Linux with the stock kernel.
 
 Per COLLAB.md: **never commit directly to `main`**. Always work on a named branch.
 
-Exception: the `cs4237b-clean-driver-wip` branch is the active branch for the CS4237B driver rewrite — see `cs4237b/docs/STATUS.md` for current state before touching anything in `cs4237b/`.
-
 ## Build
 
 Artifacts are produced by Docker:
@@ -35,10 +33,14 @@ See `collaboration/RELEASING_ON_GITHUB.md` for the full process. Summary:
 ## CS4237B driver
 
 - Source: `cs4237b/`
-- Active branch: `cs4237b-clean-driver-wip`
-- **Read `cs4237b/docs/STATUS.md` first** — it is the source of truth for what is done vs. pending
-- Design docs: `cs4237b/docs/01-why-the-hacks-make-it-work.md`, `02-menuconfig-plan.md`
-- Compile and boot tests require the physical 560Z — Claude cannot run them
+- **Read `cs4237b/README.md` first**: which kernel gets which driver, and how to check sound on the 560Z
+- `cs4237b/docs/01-why-the-hacks-make-it-work.md`: what the chip lacks on the 560Z
+- Compiling works in Docker (`make build`). Only linic can test on the physical 560Z
+
+## Kernel configuration
+
+- `docs/config-6.18-inventory.md`: what each group of options in `.config-6.18` is for
+- `docs/config-6.18-trimming.md`: what could be turned off, and what that would save
 
 ## git / SSH
 
