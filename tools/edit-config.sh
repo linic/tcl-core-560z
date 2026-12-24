@@ -93,8 +93,8 @@ fi
 KERNEL_ID=$KERNEL_VERSION$LOCAL_VERSION
 RELEASE_VERSION=$KERNEL_VERSION.$TCL_MAJOR_VERSION_NUMBER.$ITERATION_NUMBER
 
-if [ ! -f docker-compose.edit-config.yml ] || ! grep -q "$KERNEL_TAR_URL" docker-compose.edit-config.yml|| ! grep -q "RELEASE_VERSION=$RELEASE_VERSION" docker-compose.edit-config.yml || ! grep -q "TCL_DOCKER_IMAGE_VERSION=$TCL_DOCKER_IMAGE_VERSION" docker-compose.yml; then
-  echo "Did not find $KERNEL_TAR_URL or KERNEL_VERSION=$KERNEL_VERSION or the TCL_DOCKER_IMAGE_VERSION=$TCL_DOCKER_IMAGE_VERSION in docker-compose.edit-config.yml. Rewriting docker-compose.edit-config.yml."
+if [ ! -f docker-compose.edit-config.yml ] || ! grep -q "$KERNEL_URL" docker-compose.edit-config.yml|| ! grep -q "RELEASE_VERSION=$RELEASE_VERSION" docker-compose.edit-config.yml || ! grep -q "TCL_DOCKER_IMAGE_VERSION=$TCL_DOCKER_IMAGE_VERSION" docker-compose.edit-config.yml; then
+  echo "Did not find $KERNEL_URL or KERNEL_VERSION=$KERNEL_VERSION or the TCL_DOCKER_IMAGE_VERSION=$TCL_DOCKER_IMAGE_VERSION in docker-compose.edit-config.yml. Rewriting docker-compose.edit-config.yml."
   echo "services:\n"\
     " main:\n"\
     "   image: linichotmailca/tcl-core-560z-edit-config:$COMMON_VERSION_NUMBERS\n"\

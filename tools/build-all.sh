@@ -68,7 +68,7 @@ mkdir -p $HOST_CACHE
 # The Dockerfile copies cache/rootfs/. Put a rootfs.gz there to use it instead of downloading one.
 mkdir -p cache/rootfs
 
-if [ ! -f docker-compose.yml ] || ! grep -q "$KERNEL_URL" docker-compose.yml || ! grep -q "ITERATION_NUMBER=$ITERATION" docker-compose.yml || ! grep -q "KERNEL_ID=$KERNEL_ID" docker-compose.yml || ! grep -q "RELEASE_VERISON=$RELEASE_VERSION" docker-compose.yml || ! grep -q "TCL_DOCKER_IMAGE_VERSION=$TCL_DOCKER_IMAGE_VERSION" docker-compose.yml; then
+if [ ! -f docker-compose.yml ] || ! grep -q "$KERNEL_URL" docker-compose.yml || ! grep -q "ITERATION_NUMBER=$ITERATION" docker-compose.yml || ! grep -q "KERNEL_ID=$KERNEL_ID" docker-compose.yml || ! grep -q "RELEASE_VERSION=$RELEASE_VERSION" docker-compose.yml || ! grep -q "TCL_DOCKER_IMAGE_VERSION=$TCL_DOCKER_IMAGE_VERSION" docker-compose.yml; then
   echo "Did not find $KERNEL_URL or the ITERATION_NUMBER=$ITERATION or the KERNEL_ID=$KERNEL_ID or the TCL_DOCKER_IMAGE_VERSION=$TCL_DOCKER_IMAGE_VERSION in docker-compose.yml. Rewriting docker-compose.yml."
   echo "services:\n"\
     " main:\n"\
