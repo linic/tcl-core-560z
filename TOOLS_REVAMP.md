@@ -95,7 +95,7 @@ Ordered roughly by dependency / risk:
 
 ## Open items / follow-ups
 
-- **End-to-end build validation**: Nic is building in Docker on his Debian host (not on the 560Z). `make edit` failed because Phase 1 rename missed `Dockerfile.edit-config` and `edit-config.sh` — addressed in Phase 6.
+- **End-to-end build validation**: linic is building in Docker on a Debian host (not on the 560Z). `make edit` failed because Phase 1 rename missed `Dockerfile.edit-config` and `edit-config.sh` — addressed in Phase 6.
 - **Phase 2b (usage/main skeleton in build-all.sh and make-bzImage-modules-tczs.sh)**: not a correctness issue, matches the rust-i586 style — deferred by mutual agreement.
 - **New branch for cross-repo build directory convention** (`/home/tc/<repo_name>/release/<version>/` and `/home/tc/<repo_name>/compile/<version>/`): agreed approach, deferred because it touches make-bzImage-modules-tczs.sh + Dockerfile + all three repos (tcl-core-560z, tcl-core-rust-i586, rust-i586) — deserves its own branch.
 
@@ -130,7 +130,7 @@ Fixes in this phase:
 - [x] `Dockerfile.edit-config`: wildcard `COPY .config-* ./`, add `COPY tools/common.sh`, call `pick-config.sh $KERNEL_VERSION`.
 - [x] `edit-config.sh`: after the CIP block, `get_suffix "$KERNEL_VERSION"` and docker-cp back as `.config-$SUFFIX`. Removes the old major-digit cascade and the broken old-name `[ ! .config-v6.x ]` no-op validation.
 - [x] Commit (`6fccf12`).
-- [x] Validated: `docker compose build` on `docker-compose.edit-config.yml` succeeded end-to-end for `6.18.24.17.1`. Build step 11/12 output confirmed `pick-config.sh 6.18.24` → suffix `6.18` → `.config-6.18` → `.config`, siblings cleaned up. Image `linichotmailca/tcl-core-560z-edit-config:6.18.24.17.1` built. The interactive `make oldconfig` / `make menuconfig` steps that `edit-config.sh` runs after the build still require Nic's TTY.
+- [x] Validated: `docker compose build` on `docker-compose.edit-config.yml` succeeded end-to-end for `6.18.24.17.1`. Build step 11/12 output confirmed `pick-config.sh 6.18.24` → suffix `6.18` → `.config-6.18` → `.config`, siblings cleaned up. Image `linichotmailca/tcl-core-560z-edit-config:6.18.24.17.1` built. The interactive `make oldconfig` / `make menuconfig` steps that `edit-config.sh` runs after the build still require linic's TTY.
 
 ---
 
