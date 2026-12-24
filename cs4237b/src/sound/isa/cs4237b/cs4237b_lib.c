@@ -1,7 +1,9 @@
-// SPDX-License-Identifier: GPL-2.0-only
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
  *  ALSA driver for the Cirrus Logic CS4237B on boards that do not
  *  expose the CSC0010 "Control" PnP logical device.
+ *
+ *  Copyright (c) by Jaroslav Kysela <perex@perex.cz>
  *
  *  Derived from sound/isa/cs423x/cs4236_lib.c (Linux 6.18.8) by
  *  Jaroslav Kysela <perex@perex.cz>. All accesses through the C0..C8

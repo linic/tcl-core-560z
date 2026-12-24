@@ -1,7 +1,9 @@
-// SPDX-License-Identifier: GPL-2.0-only
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
  *  PnP / ISA bus glue for the Cirrus Logic CS4237B (no-control-port)
  *  ALSA driver.
+ *
+ *  Copyright (c) by Jaroslav Kysela <perex@perex.cz>
  *
  *  Derived from sound/isa/cs423x/cs4236.c (Linux 6.18.8) by Jaroslav
  *  Kysela <perex@perex.cz>. The control-port logic — sibling-ID
