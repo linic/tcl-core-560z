@@ -1,3 +1,4 @@
+name: tcl-core-560z
 services:
   main:
     build:

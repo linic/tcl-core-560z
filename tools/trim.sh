@@ -79,7 +79,8 @@ fi
 
 if [ ! -f docker-compose.trim.yml ] || ! grep -q "$BUILD_VERSION" docker-compose.trim.yml; then
   echo "Did not find $BUILD_VERSION in docker-compose.trim.yml. Rewriting docker-compose.trim.yml."
-  echo "services:\n"\
+  # The name gives the container its name, whatever the folder of the clone is called.
+  echo "name: tcl-core-560z\nservices:\n"\
     " trim:\n"\
     "   build:\n"\
     "     context: .\n"\

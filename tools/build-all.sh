@@ -70,7 +70,8 @@ mkdir -p cache/rootfs
 
 if [ ! -f docker-compose.yml ] || ! grep -q "$KERNEL_URL" docker-compose.yml || ! grep -q "ITERATION_NUMBER=$ITERATION" docker-compose.yml || ! grep -q "KERNEL_ID=$KERNEL_ID" docker-compose.yml || ! grep -q "RELEASE_VERSION=$RELEASE_VERSION" docker-compose.yml || ! grep -q "TCL_DOCKER_IMAGE_VERSION=$TCL_DOCKER_IMAGE_VERSION" docker-compose.yml; then
   echo "Did not find $KERNEL_URL or the ITERATION_NUMBER=$ITERATION or the KERNEL_ID=$KERNEL_ID or the TCL_DOCKER_IMAGE_VERSION=$TCL_DOCKER_IMAGE_VERSION in docker-compose.yml. Rewriting docker-compose.yml."
-  echo "services:\n"\
+  # The name gives the container its name, whatever the folder of the clone is called.
+  echo "name: tcl-core-560z\nservices:\n"\
     " main:\n"\
     "   build:\n"\
     "     context: .\n"\

@@ -1,3 +1,4 @@
+name: tcl-core-560z
 services:
   main:
     image: linichotmailca/tcl-core-560z-edit-config:6.18.71.17.1
