@@ -8,7 +8,7 @@ to follow the same conventions as the other revamped tools (`pick-patches.sh`,
 
 ## Background
 
-The revamp (Phases 1–3, TOOLS_REVAMP.md) introduced suffix-based naming for
+The other tools use suffix-based naming for
 both `.config-*` and `patches-*` directories. `generate-patches.sh` was left
 out of scope. The last commit on `improving_compile_scripts` (994b51b) fixed a
 mkdir path bug but noted:
@@ -159,10 +159,4 @@ main "$@"
 | `cs4237b/generate-patches.sh` | `tools/generate-patches.sh` |
 | Called as `./generate-patches.sh 6.18.8` from `cs4237b/` | Called as `../tools/generate-patches.sh 6.18.8` from `cs4237b/` |
 
-The old file is deleted. TOOLS_REVAMP.md "Things out of scope" line is updated
-to remove `generate-patches.sh` and note that it was moved.
-
-## TOOLS_REVAMP.md update
-
-- Remove `generate-patches.sh` from "Things out of scope / left alone"
-- Add a Phase 7 entry (or fold into Phase 4 tidy) noting the move and improvements
+The old file is deleted.
