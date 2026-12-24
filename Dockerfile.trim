@@ -45,6 +45,6 @@ RUN  sudo find | sudo cpio -o -H newc | gzip -9 > $HOME_TC/core-$KERNEL_VERSION.
 # Copying the bzImage which is the kernel
 WORKDIR $HOME_TC
 RUN ls -larth $HOME_TC/core-$KERNEL_VERSION.$TCL_MAJOR_VERSION_NUMBER.$ITERATION_NUMBER-trim.gz
-COPY echo_sleep /
-ENTRYPOINT ["/bin/sh", "/echo_sleep"]
+COPY tools/echo_sleep.sh /
+ENTRYPOINT ["/bin/sh", "/echo_sleep.sh"]
 
