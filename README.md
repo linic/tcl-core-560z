@@ -77,11 +77,11 @@ the build step will start automatically and will build the kernel and `core.gz. 
 versions of tinycore since it uses `rootfs.gz`. The artifacts will be in a `release/x.y.z.a.b` directory.
 
 ## How to use the custom files on the 560z?
-Get those files on the 560z in your preferred way. The scripts in [tools](./tools) could be useful.
-You could use [ftp-get-kernel.sh](./tools/ftp-get-kernel.sh) if you put all the files on an FTP server.
-[ftp-get-kernel.sh](./tools/ftp-get-kernel.sh) depends on [ftp-get.sh](./tools/ftp-get.sh)
+Get those files on the 560z in your preferred way. The scripts in [daily-tools](./daily-tools) could be useful.
+You could use [ftp-get-kernel.sh](./daily-tools/ftp-get-kernel.sh) if you put all the files on an FTP server.
+[ftp-get-kernel.sh](./daily-tools/ftp-get-kernel.sh) depends on [ftp-get.sh](./daily-tools/ftp-get.sh)
 which uses `ftpget` included in the `busybox` which is a core part of tinycore.
-[ftp-get-kernel.sh](./tools/ftp-get-kernel.sh) will edit `tce/boot/extlinux/extlinux.conf`
+[ftp-get-kernel.sh](./daily-tools/ftp-get-kernel.sh) will edit `tce/boot/extlinux/extlinux.conf`
 and add a new entry in the boot menu. Reboot and try to boot from the new entry.
 
 ## edit-config
@@ -126,20 +126,20 @@ In my quest to reduce the size of the kernel, I removed too much and wifi doesn'
 version. `wpa_supplicant` shows error `l2_packet_init: socket (PF_PACKET): Address family not supported by protocol`
 The USB to Ethernet adapter is still working well though.
 
-## tools
-See the [tools](./tools/) for scripts which automate many steps
+## daily-tools
+See the [daily-tools](./daily-tools/) for scripts which automate many steps
 to get and install the files generated in the docker containers.
 ### desktop.sh
-[tools/desktop.sh](./tools/desktop.sh) downloads the extensions required to start the desktop and starts it.
+[daily-tools/desktop.sh](./daily-tools/desktop.sh) downloads the extensions required to start the desktop and starts it.
 ### ftp-get-kernel.sh
-[tools/ftp-get-kernel.sh](./tools/ftp-get-kernel.sh) downloads the custom kernel files from an FTP server on the 560z.
+[daily-tools/ftp-get-kernel.sh](./daily-tools/ftp-get-kernel.sh) downloads the custom kernel files from an FTP server on the 560z.
 It also places the files in the right directories on the 560z and modifies the `extlinux.conf` to have a new selectable
 entry after reboot.
 Note that you need to get your own FTP server if you want to use this.
 ### get-sound-tczs.sh
-[tools/get-sound-tczs.sh](./tools/get-sound-tczs.sh) gets the extensions required by [tools/init-sound.sh](./tools/init-sound.sh)
+[daily-tools/get-sound-tczs.sh](./daily-tools/get-sound-tczs.sh) gets the extensions required by [daily-tools/init-sound.sh](./daily-tools/init-sound.sh)
 ### init-sound.sh
-I'm using [tools/init-sound.sh](./tools/init-sound.sh) to correctly load the modules, restore
+I'm using [daily-tools/init-sound.sh](./daily-tools/init-sound.sh) to correctly load the modules, restore
 the card's configuration and have `mpg123` available to play an .mp3 file to test sound.
 Note that `/home/tc/configuration/asound.state` won't exist the first time.
 You'll have to run manually:
@@ -165,7 +165,7 @@ Loads the modules to get the Realtek 8152 USB ethernet adapter working.
 Set the ip address and default route.
 #### IPv6
 IPv6 also work starting with 6.13.7.16.6. `tce-load -i ipv6-netfilter-6.13.7-tinycore-560z` and then copy the
-[tools/ip.sh](./tools/ip.sh) and edit it to set IPv6 addresses. I was able to ping a computer on my LAN.
+[daily-tools/ip.sh](./daily-tools/ip.sh) and edit it to set IPv6 addresses. I was able to ping a computer on my LAN.
 ### prepare-upgrade.sh
 Backs up the extensions in a new directory to prepare for an upgrade.
 
