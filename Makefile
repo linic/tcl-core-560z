@@ -30,8 +30,8 @@ ITERATION=1
 LOCAL_VERSION=-tinycore-560z
 KERNEL_VERSION_TRIPLET=6.18.71
 TCL_MAJOR_VERSION=17
-# 2026-04 - Changed release_candidates to release when 17.0 will be released.
-# FUTURE - Change release to release_candidates when 18.0 alpha or beta will be released.
+# release, or release_candidates for an alpha or a beta of the next Tiny Core: that's the folder
+# of tinycorelinux.net which has its files.
 TCL_RELEASE_TYPE=release
 TCL_DOCKER_IMAGE_VERSION=17.x
 
