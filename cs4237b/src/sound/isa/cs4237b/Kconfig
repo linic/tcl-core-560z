@@ -38,18 +38,17 @@ config SND_CS4237B
 	  will be called snd-cs4237b.
 
 config SND_CS4237B_DEBUG
-	bool "Verbose debug output for CS4237B driver"
+	bool "Debug output for CS4237B driver"
 	depends on SND_CS4237B
 	help
-	  When enabled, the CS4237B driver logs detailed messages at
-	  KERN_ERR level (not KERN_DEBUG, so they show up without
-	  dynamic debug being turned on) covering:
+	  Build the CS4237B driver with DEBUG defined, so that its
+	  dev_dbg() messages are compiled in and logged at KERN_DEBUG
+	  level, without CONFIG_DYNAMIC_DEBUG. They show the ports, the
+	  IRQ and the DMA channels which PnP gave to the chip.
 
-	    * each register write during probe
-	    * MCE up/down state transitions
-	    * IRQ status decode
-	    * chip version decode
-
-	  Useful for bring-up on new boards; leave off for normal use.
+	  This covers the driver's own files only. The messages about
+	  registers and mode changes are in the shared snd-wss-lib,
+	  which this driver leaves alone; use CONFIG_DYNAMIC_DEBUG for
+	  those.
 
 	  If unsure, say N.
