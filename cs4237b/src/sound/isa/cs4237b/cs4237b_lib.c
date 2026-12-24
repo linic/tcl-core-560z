@@ -216,18 +216,18 @@ int snd_cs4237b_create(struct snd_card *card,
 
 	if ((chip->hardware & WSS_HW_CS4236B_MASK) == 0) {
 		dev_err(card->dev,
-			"snd-cs4237b: detected hardware 0x%x is not a CS4236B+ chip\n",
+			"detected hardware 0x%x is not a CS4236B+ chip\n",
 			chip->hardware);
 		return -ENODEV;
 	}
 
 	ver = snd_cs4236_ext_in(chip, CS4236_VERSION);
 	dev_info(card->dev,
-		 "snd-cs4237b: WSS-side CS4236_VERSION = 0x%02x (chip id 0x%02x, rev 0x%x)\n",
+		 "WSS-side CS4236_VERSION = 0x%02x (chip id 0x%02x, rev 0x%x)\n",
 		 ver, ver & 0x1f, (ver >> 5) & 0x7);
 	if ((ver & 0x1f) != 0x08) {
 		dev_err(card->dev,
-			"snd-cs4237b: chip id 0x%02x is not CS4237B (0x08); refusing to bind\n",
+			"chip id 0x%02x is not CS4237B (0x08); refusing to bind\n",
 			ver & 0x1f);
 		return -ENODEV;
 	}
