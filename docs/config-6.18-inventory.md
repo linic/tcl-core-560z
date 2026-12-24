@@ -1,33 +1,38 @@
-# Config Inventory — `.config-6.18`
+# What is in `.config-6.18`
 
-Phase 1 of the investigation in `journal/CONFIG_INVESTIGATION_6.18.md`. This file inventories every `=y` line in `.config-6.18` by subsystem, with a one-line note on the 560Z relevance. No "disable / keep" judgements here yet — that's Phase 7.
+Every group of options that `.config-6.18` turns on, with what it does for the
+560Z. For what could be turned off, and what that saves, see
+[config-6.18-trimming.md](config-6.18-trimming.md).
 
-Conventions used below:
-- **Required** = Disabling will break a 560Z must-keep subsystem (networking, sound, video, hard drive, USB) or boot.
-- **Useful** = Probably needed for the way TCL is used on the 560Z, but not load-bearing in an obvious way.
-- **Surface** = Code is included but the 560Z has no hardware or workload that exercises it.
-- **Already-good** = Already off / set sensibly; mentioned only because it matters for the conclusion.
+- **Required**: without it, networking, sound, video, the hard drive, USB or
+  the boot breaks.
+- **Useful**: probably needed for the way Tiny Core is used on the 560Z.
+- **Surface**: compiled in, but nothing on the 560Z uses it.
+- **Already-good**: already off, or already set the right way.
 
-A `?` next to the tag means I'm not confident, and the symbol is a Phase 7 candidate to recheck against the kernel docs.
+A `?` means that it still has to be checked on the 560Z.
 
-## Toolchain / build / `=y` totals
+## Toolchain / build / totals
 
-865 `=y`, 2 `=m` (`CONFIG_SND_CS4236`, `CONFIG_SND_CS4237B`), 1373 `is not set`. Useful structural facts:
+868 options are `=y`, none is `=m`, and 1374 are `is not set`.
 
-- `CONFIG_MODULES is not set` (line 670) — the kernel is **monolithic**. So the only `=m` paths in this `.config` would normally not produce modules at all; they only build because Phase 5 of the tools revamp special-cases the cs4237b out-of-tree build (see `cs4237b/docs/STATUS.md`). For the bzImage-shrink question, treat `=m` as effectively absent.
+- `CONFIG_MODULES is not set`: everything is inside `bzImage`. An option set
+  to `=m` would be turned into `=y` by `make oldconfig`. So the
+  `*-modules-*.tcz` files of the build only hold a note, and each option
+  turned off makes `bzImage` smaller.
 - `CONFIG_KALLSYMS is not set` — Already-good, big win already taken.
 - `CONFIG_DEBUG_INFO_NONE=y` — Already-good, no DWARF.
 - `CONFIG_CC_OPTIMIZE_FOR_SIZE=y` — Already-good, `-Os`.
 - `CONFIG_SLUB_TINY=y` — Already-good, the small-kernel SLUB path.
-- `CONFIG_FRAME_POINTER=y` — Useful for backtraces. **Surface? candidate** — a 560Z has no kernel-debug workflow.
+- `CONFIG_FRAME_POINTER=y` — Useful for backtraces. **Surface?** — a 560Z has no kernel-debug workflow.
 - `CONFIG_GCC_PLUGINS=y` — framework only; no plugin selected. **Surface candidate** — saves the plugin support code.
 
 ## Processor / platform — already very lean
 
 - `CONFIG_X86_32=y`, `# CONFIG_64BIT is not set`, `CONFIG_MPENTIUMII=y`, `CONFIG_NR_CPUS=1`, `# CONFIG_SMP is not set`, `# CONFIG_HIGHMEM4G is not set`, `# CONFIG_HYPERVISOR_GUEST is not set`, `# CONFIG_X86_EXTENDED_PLATFORM is not set`, `# CONFIG_X86_MCE is not set`, `# CONFIG_CPU_MITIGATIONS is not set`, `# CONFIG_X86_PAT is not set`, `# CONFIG_X86_PMEM_LEGACY is not set`, `# CONFIG_RELOCATABLE is not set`, `# CONFIG_X86_MSR is not set`, `# CONFIG_X86_CPUID is not set`, `# CONFIG_TOSHIBA is not set`. **Already-good.**
-- `CONFIG_HPET_TIMER=y`, `CONFIG_HPET_EMULATE_RTC=y`. **Useful** (HPET on the 430TX path is fine; emulation is the safer setting on this generation).
-- `CONFIG_X86_PAE=y`, `CONFIG_VMSPLIT_3G=y`. **Useful**, default for 32-bit. PAE is technically redundant on a P-II with ≤4 GB RAM but disabling cascades into other choices — leave alone.
-- `CONFIG_MICROCODE=y`, `CONFIG_MICROCODE_INITRD32=y`. P-II has no Intel microcode updates available. **Surface candidate** — saves a small loader path.
+- `CONFIG_HPET_TIMER=y`, `CONFIG_HPET_EMULATE_RTC=y`. **Surface** — the HPET timer came with later chipsets than the 560Z's 440BX.
+- `CONFIG_X86_PAE=y`, `CONFIG_VMSPLIT_3G=y`. The 3G split is **Useful**, the default for 32-bit. PAE is **Surface**: it is for more than 4 GB of memory, or for the NX bit, which a Pentium II doesn't have. It also doubles the size of the page tables.
+- `CONFIG_MICROCODE=y`, `CONFIG_MICROCODE_INITRD32=y`. It loads a microcode update from the start of `core.gz`, and ours holds none. **Surface.**
 - `CONFIG_X86_LOCAL_APIC=y`, `CONFIG_X86_IO_APIC=y`, `CONFIG_X86_UP_APIC=y`. The 560Z has no I/O APIC (it's PIC-only). `X86_UP_APIC` and `X86_LOCAL_APIC` are needed by the boot code. `X86_IO_APIC` is **Surface? candidate** — verify the 560Z BIOS doesn't actually expose one (probably not on a 1998 ThinkPad).
 - `CONFIG_MTRR=y`, `CONFIG_MTRR_SANITIZER=y`. **Useful** — fbdev wants MTRR write-combining for the framebuffer aperture.
 
@@ -41,9 +46,9 @@ A `?` next to the tag means I'm not confident, and the symbol is a Phase 7 candi
 ## Bus / PNP / DMA
 
 - `CONFIG_PCI=y`, `CONFIG_PCI_BIOS=y`, `CONFIG_PCI_DIRECT=y`, `CONFIG_PCI_MMCONFIG=y`, `CONFIG_PCI_QUIRKS=y`. **Required.**
-- `# CONFIG_PCIEPORTBUS is not set`, `# CONFIG_PCIEASPM is not set`, `# CONFIG_PCI_MSI is not set`, `# CONFIG_VGA_ARB is not set`, `# CONFIG_HOTPLUG_PCI is not set`, `# CONFIG_PCCARD is not set` (PCMCIA off). **Already-good** (PCMCIA off is a deliberate trade — see Q3 in the journal).
+- `# CONFIG_PCIEPORTBUS is not set`, `# CONFIG_PCIEASPM is not set`, `# CONFIG_PCI_MSI is not set`, `# CONFIG_VGA_ARB is not set`, `# CONFIG_HOTPLUG_PCI is not set`, `# CONFIG_PCCARD is not set` (PCMCIA off). **Already-good** (PCMCIA off is a deliberate trade).
 - `CONFIG_ISA_BUS=y`, `CONFIG_ISA=y`, `CONFIG_ISA_DMA_API=y`, `CONFIG_GENERIC_ISA_DMA=y`. **Required for cs4237b.**
-- `CONFIG_PNP=y`, `CONFIG_ISAPNP=y`, `CONFIG_PNPBIOS=y`, `CONFIG_PNPACPI=y`. **Required for cs4237b.** ISAPNP and PNPBIOS could probably overlap on this hardware — Q for menuconfig pass.
+- `CONFIG_PNP=y`, `CONFIG_ISAPNP=y`, `CONFIG_PNPBIOS=y`, `CONFIG_PNPACPI=y`. **Required for cs4237b.** ISAPNP and PNPBIOS could probably overlap on this hardware.
 - `CONFIG_ZONE_DMA=y`. **Required** for ISA DMA buffers (cs4237b again).
 - `CONFIG_GENERIC_PCI_IOMAP=y`, `CONFIG_PCI_DOMAINS=y`. **Required.**
 
@@ -51,7 +56,7 @@ A `?` next to the tag means I'm not confident, and the symbol is a Phase 7 candi
 
 - `CONFIG_FLATMEM=y`, `CONFIG_SLUB_TINY=y`, `CONFIG_COMPACTION=y`, `CONFIG_KSM=y`. **Useful** on a small-RAM box (KSM in particular).
 - `CONFIG_NO_HZ_IDLE=y`, `CONFIG_HZ_300=y`, `CONFIG_HIGH_RES_TIMERS=y`, `CONFIG_PREEMPT_VOLUNTARY=y`. **Useful**, default-ish for a desktop-class workload.
-- `CONFIG_NAMESPACES=y` and friends (`UTS_NS`, `TIME_NS`, `IPC_NS`, `USER_NS`, `PID_NS`, `NET_NS`). **Surface candidate** on a 560Z — no containers, no nspawn, no sandboxing daemon I'm aware of. `USER_NS` in particular is a known size cost.
+- `CONFIG_NAMESPACES=y` and friends (`UTS_NS`, `TIME_NS`, `IPC_NS`, `USER_NS`, `PID_NS`, `NET_NS`). **Surface candidate** on a 560Z — no containers, no nspawn, no sandboxing daemon. `USER_NS` in particular is a known size cost.
 - `CONFIG_USERFAULTFD=y`. **Surface candidate** — only useful for live-migration / CRIU userspace.
 - `CONFIG_SECRETMEM=y`. **Surface candidate** — designed for cloud HSM-ish workloads.
 - `CONFIG_SECCOMP=y`, `CONFIG_SECCOMP_FILTER=y`. **Useful?** — only matters if you run a sandboxing daemon. busybox doesn't need it; some `tce-load`d apps might.
@@ -86,7 +91,7 @@ A `?` next to the tag means I'm not confident, and the symbol is a Phase 7 candi
 - `# CONFIG_BLK_DEV_NVME is not set`, `# CONFIG_BLK_DEV_RAM is not set`, `# CONFIG_BLK_DEV_FD is not set` (no floppy!), `# CONFIG_ZRAM is not set`. **Already-good.**
 - `# CONFIG_MD is not set`, `# CONFIG_TARGET_CORE is not set`, `# CONFIG_FUSION is not set`, `# CONFIG_FIREWIRE is not set`. **Already-good.**
 
-### ATA / SCSI for IDE on 430TX
+### ATA / SCSI for the IDE disk of the 440BX's PIIX4
 
 - `CONFIG_SCSI_MOD=y`, `CONFIG_SCSI=y`, `CONFIG_SCSI_DMA=y`, `CONFIG_SCSI_COMMON=y`. **Required** — libata exposes IDE disks via SCSI core (`/dev/sda`).
 - `CONFIG_BLK_DEV_SD=y`. **Required.**
@@ -99,7 +104,7 @@ A `?` next to the tag means I'm not confident, and the symbol is a Phase 7 candi
 - `CONFIG_EXT4_FS=y`, `CONFIG_EXT4_USE_FOR_EXT2=y`, `CONFIG_JBD2=y`. **Required** for the TCE persistence partition (and the boot partition is typically ext4 or ext2 served by the same driver).
 - `# CONFIG_EXT2_FS is not set`. **Already-good** — ext4 covers ext2 via the unified driver.
 - `# CONFIG_FS_POSIX_ACL is not set`? — actually `CONFIG_FS_POSIX_ACL=y` is set. **Useful?** — TCL doesn't usually need ACLs. Could disable.
-- `CONFIG_SQUASHFS=y` + `CONFIG_SQUASHFS_ZLIB=y`, `CONFIG_SQUASHFS_LZ4=y`, `CONFIG_SQUASHFS_ZSTD=y`. **Required** for `.tcz`. Question: which compressors do TCL `.tcz` files actually use? Only `zlib`/`gzip` historically, plus `lz4` for newer builds. **Surface candidate**: drop `SQUASHFS_ZSTD` if tcz files don't use it. (Q for linic.)
+- `CONFIG_SQUASHFS=y` + `CONFIG_SQUASHFS_ZLIB=y`, `CONFIG_SQUASHFS_LZ4=y`, `CONFIG_SQUASHFS_ZSTD=y`. **Required** for `.tcz`. `.tcz` files use gzip. To see what one uses: `unsquashfs -s FILE.tcz`. **Surface candidate**: `SQUASHFS_ZSTD`.
 - `CONFIG_TMPFS=y`. **Required.** `# CONFIG_TMPFS_POSIX_ACL is not set`. Already-good.
 - `CONFIG_PROC_FS=y`, `CONFIG_SYSFS=y`, `CONFIG_KERNFS=y`. **Required.**
 - `CONFIG_PROC_KCORE=y`, `CONFIG_PROC_PAGE_MONITOR=y`, `CONFIG_PROC_CHILDREN=y`. **Useful?** — `/proc/kcore` adds a small amount; the others are cheap.
@@ -114,8 +119,8 @@ A `?` next to the tag means I'm not confident, and the symbol is a Phase 7 candi
 
 - `CONFIG_NET=y`, `CONFIG_PACKET=y`, `CONFIG_UNIX=y`, `CONFIG_INET=y`, `CONFIG_IPV6=y`. **Required.**
 - `CONFIG_AF_UNIX_OOB=y`. **Useful** (fine to keep).
-- `# CONFIG_NETFILTER is not set`. **Already-good** for the bzImage. Filter-pkg goes via the separate `ipv6-netfilter-*-tcz` artifact (which I have not analysed here).
-- `# CONFIG_IP_MULTICAST is not set`. **Already-good.** Note: kills mDNS, IGMP. If avahi/Bonjour matters, this would have to come back. Q for linic.
+- `# CONFIG_NETFILTER is not set`. **Already-good** for the bzImage. 
+- `# CONFIG_IP_MULTICAST is not set`. **Already-good.** Note: kills mDNS, IGMP. If avahi/Bonjour matters, this would have to come back.
 - `# CONFIG_IP_ADVANCED_ROUTER is not set`, `# CONFIG_IP_PNP is not set`, `# CONFIG_INET_DIAG is not set`, `# CONFIG_TCP_CONG_ADVANCED is not set`. **Already-good.**
 - `# CONFIG_BRIDGE is not set`, `# CONFIG_VLAN_8021Q is not set`, `# CONFIG_NET_SCHED is not set`. **Already-good.**
 - `CONFIG_TCP_CONG_CUBIC=y`. **Required** (default congestion algo).
@@ -129,7 +134,7 @@ A `?` next to the tag means I'm not confident, and the symbol is a Phase 7 candi
 - `CONFIG_CFG80211_REQUIRE_SIGNED_REGDB=y`, `CONFIG_CFG80211_USE_KERNEL_REGDB_KEYS=y`, `CONFIG_CFG80211_CRDA_SUPPORT=y`. The signed-regdb path pulls in the full asymmetric crypto stack (`X509_CERTIFICATE_PARSER`, `PKCS7_MESSAGE_PARSER`, `CRYPTO_RSA`, etc.). **Surface candidate? big**: turning off `CFG80211_REQUIRE_SIGNED_REGDB` would let the asym-crypto subtree go away. Tradeoff: an unsigned regdb file would still work — it just becomes the user's responsibility.
 - `# CONFIG_CFG80211_WEXT is not set`. **Already-good.**
 - `CONFIG_MAC80211_RC_DEFAULT=""`, `# CONFIG_MAC80211_RC_MINSTREL is not set`. The kernel comment warns "Some wireless drivers require a rate control algorithm." `rtl8192cu` uses the in-driver rate control, so this is intentional and **Already-good** — but worth noting.
-- `CONFIG_WLAN=y`, `CONFIG_WLAN_VENDOR_REALTEK=y`, `CONFIG_RTL_CARDS=y`, `CONFIG_RTL8192CU=y`, `CONFIG_RTLWIFI=y`, `CONFIG_RTLWIFI_USB=y`, `CONFIG_RTL8192C_COMMON=y`. **Required** for the wifi adapter linic uses.
+- `CONFIG_WLAN=y`, `CONFIG_WLAN_VENDOR_REALTEK=y`, `CONFIG_RTL_CARDS=y`, `CONFIG_RTL8192CU=y`, `CONFIG_RTLWIFI=y`, `CONFIG_RTLWIFI_USB=y`, `CONFIG_RTL8192C_COMMON=y`. **Required** for the USB wifi adapter.
 
 ## Ethernet (USB-only path)
 
@@ -143,7 +148,7 @@ A `?` next to the tag means I'm not confident, and the symbol is a Phase 7 candi
 
 ### USB-based Ethernet
 
-- `CONFIG_USB_NET_DRIVERS=y`, `CONFIG_USB_USBNET=y`, `CONFIG_USB_RTL8152=y`, `CONFIG_USB_RTL8153_ECM=y`, `CONFIG_USB_NET_CDCETHER=y`. **Required** (RTL8152 is the USB ethernet adapter linic uses).
+- `CONFIG_USB_NET_DRIVERS=y`, `CONFIG_USB_USBNET=y`, `CONFIG_USB_RTL8152=y`, `CONFIG_USB_RTL8153_ECM=y`, `CONFIG_USB_NET_CDCETHER=y`. **Required** (RTL8152 is the USB ethernet adapter in use).
 - All other `USB_NET_*` drivers and `USB_CATC` / `USB_KAWETH` / `USB_PEGASUS` / `USB_RTL8150` are unset. **Already-good.**
 
 ## Sound (CS4237B path)
@@ -153,7 +158,7 @@ A `?` next to the tag means I'm not confident, and the symbol is a Phase 7 candi
 - `CONFIG_SND_CTL_FAST_LOOKUP=y`. **Useful.**
 - `# CONFIG_SND_OSSEMUL is not set`, `# CONFIG_SND_HRTIMER is not set`, `# CONFIG_SND_DYNAMIC_MINORS is not set`, `# CONFIG_SND_VERBOSE_PROCFS is not set`, `# CONFIG_SND_SEQUENCER is not set`, `# CONFIG_SND_DEBUG is not set`. **Already-good.**
 - `CONFIG_SND_WSS_LIB=y`, `CONFIG_SND_ISA=y`, `CONFIG_SND_OPL3_LIB=y`, `CONFIG_SND_MPU401_UART=y`. **Required** (cs4236 family uses WSS+OPL3+MPU401).
-- `CONFIG_SND_CS4236=m`, `CONFIG_SND_CS4237B=m`. **Required.**
+- `CONFIG_SND_CS4237B=y`. **Required**: the 560Z's sound driver (see `cs4237b/README.md`). `CONFIG_SND_CS4236=y`: the stock driver, which can't drive the 560Z's chip. **Surface.**
 - All other ISA drivers (SB16, GUS, ES1688, …): **Already-good** (unset).
 - `# CONFIG_SND_PCI is not set`, `# CONFIG_SND_USB is not set`, `# CONFIG_SND_SOC is not set`, `# CONFIG_SND_DRIVERS is not set`. **Already-good.**
 - `CONFIG_SND_X86=y`. **Useful** (umbrella for x86-specific sound bits).
@@ -178,18 +183,18 @@ A `?` next to the tag means I'm not confident, and the symbol is a Phase 7 candi
 - `CONFIG_INPUT=y`, `CONFIG_INPUT_KEYBOARD=y`, `CONFIG_KEYBOARD_ATKBD=y`, `CONFIG_INPUT_MOUSE=y`, `CONFIG_MOUSE_PS2=y`, `CONFIG_MOUSE_PS2_SYNAPTICS=y`, `CONFIG_MOUSE_PS2_TRACKPOINT=y`, `CONFIG_INPUT_MOUSEDEV=y`, `CONFIG_INPUT_MOUSEDEV_PSAUX=y`. **Required.**
 - `CONFIG_SERIO=y`, `CONFIG_SERIO_I8042=y`, `CONFIG_SERIO_SERPORT=y`, `CONFIG_SERIO_LIBPS2=y`. **Required.**
 - `CONFIG_INPUT_PCSPKR=y`, `CONFIG_INPUT_VIVALDIFMAP=y`. **Useful** — PC speaker for the boot beep.
-- `# CONFIG_INPUT_EVDEV is not set`. **Question** — Xorg evdev driver wants `/dev/input/event*`. With this off, only the legacy mouse/keyboard interfaces work. If the desktop currently works on the 560Z, evdev is somehow not needed. Worth flagging — Q for linic.
+- `# CONFIG_INPUT_EVDEV is not set`. **Question** — Xorg evdev driver wants `/dev/input/event*`. With this off, only the legacy mouse/keyboard interfaces work. If the desktop works on the 560Z, evdev is not needed.
 - `# CONFIG_INPUT_JOYDEV is not set`, `# CONFIG_INPUT_JOYSTICK is not set`, `# CONFIG_INPUT_TABLET is not set`, `# CONFIG_INPUT_TOUCHSCREEN is not set`. **Already-good.**
 - All non-AT-keyboard / non-PS2-mouse drivers. **Already-good.**
 
 ## USB host
 
 - `CONFIG_USB_SUPPORT=y`, `CONFIG_USB=y`, `CONFIG_USB_PCI=y`, `CONFIG_USB_COMMON=y`. **Required.**
-- `CONFIG_USB_OHCI_HCD=y`, `CONFIG_USB_OHCI_HCD_PCI=y`, `CONFIG_USB_UHCI_HCD=y`. **Required** — PIIX4 USB is UHCI; OHCI is for non-Intel chips. `OHCI` is **Surface candidate** if linic confirms only PIIX4 USB ports are used (no OHCI add-on cards on the 560Z).
+- `CONFIG_USB_OHCI_HCD=y`, `CONFIG_USB_OHCI_HCD_PCI=y`, `CONFIG_USB_UHCI_HCD=y`. **Required** — PIIX4 USB is UHCI; OHCI is for non-Intel chips. `OHCI` is **Surface candidate** if only the PIIX4 USB ports are used (no OHCI add-on cards on the 560Z).
 - `CONFIG_USB_OHCI_LITTLE_ENDIAN=y`. Auto-selected.
 - `# CONFIG_USB_XHCI_HCD is not set`, `# CONFIG_USB_EHCI_HCD is not set`. **Already-good** — no USB 2.0/3.0 hardware on a 560Z.
-- `# CONFIG_USB_STORAGE is not set`. **Question for linic** — no USB drives means no install-via-USB-stick. Intentional?
-- `# CONFIG_USB_HID is not set` (HID_SUPPORT off). **Question** — USB keyboards/mice, USB game controllers, etc., all dead. If linic only uses the built-in keyboard + USB ethernet/wifi, this is fine.
+- `# CONFIG_USB_STORAGE is not set`. **Question** — no USB drives means no install-via-USB-stick. Intentional?
+- `# CONFIG_USB_HID is not set` (HID_SUPPORT off). **Deliberate?** USB keyboards/mice, USB game controllers, etc., all dead. With the built-in keyboard and USB ethernet/wifi, this is fine.
 - `# CONFIG_USB_SERIAL is not set`, `# CONFIG_USB_PRINTER is not set`, `# CONFIG_USB_ACM is not set`, `# CONFIG_USB_OTG is not set`. **Already-good.**
 
 ## Security / crypto
@@ -227,7 +232,7 @@ A `?` next to the tag means I'm not confident, and the symbol is a Phase 7 candi
 - `# CONFIG_TCG_TPM is not set`. **Already-good.**
 - `# CONFIG_HID_SUPPORT is not set` — already noted.
 - `# CONFIG_MMC is not set`, `# CONFIG_MEMSTICK is not set`, `# CONFIG_NEW_LEDS is not set`, `# CONFIG_HWMON is not set`, `# CONFIG_THERMAL is not set`, `# CONFIG_WATCHDOG is not set`. **Already-good.**
-- `# CONFIG_PARPORT is not set`. **Already-good** (parport for the 560Z is in the separate `parport-modules-*-tcz`, not in the bzImage).
+- `# CONFIG_PARPORT is not set`. **Already-good**.
 - `CONFIG_DMA_SHARED_BUFFER=y`, `CONFIG_SYNC_FILE=y`, `CONFIG_UDMABUF=y`. **Surface candidates** — these are the dma-buf framework, used by DRM/V4L2/V4L2-mem; with `CONFIG_DRM=n` and `CONFIG_MEDIA_SUPPORT=n`, they're unreferenced.
 - `CONFIG_REGMAP=y`, `CONFIG_REGMAP_MMIO=y`. Auto-selected.
 - `CONFIG_HAVE_CLK=y`, `CONFIG_COMMON_CLK=y`. Auto-selected.
@@ -243,5 +248,3 @@ A `?` next to the tag means I'm not confident, and the symbol is a Phase 7 candi
 - `CONFIG_MULTIUSER=y`, `CONFIG_UID16=y`, `CONFIG_HAVE_UID16=y`. Single-user systems can sometimes drop `MULTIUSER` (not really, but `UID16` could go). **Surface candidate**, small.
 - `CONFIG_SGETMASK_SYSCALL=y`. Obsolete. **Surface candidate.**
 - `CONFIG_FHANDLE=y`, `CONFIG_KCMP=y`, `CONFIG_RSEQ=y`, `CONFIG_MEMBARRIER=y`, `CONFIG_CACHESTAT_SYSCALL=y`, `CONFIG_ADVISE_SYSCALLS=y`. Modern syscalls; some glibc versions use them. **Useful?** — verify.
-
-## end of inventory
