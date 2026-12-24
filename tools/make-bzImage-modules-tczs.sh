@@ -92,9 +92,7 @@ else
   fi
   $TOOLS/pick-config.sh $KERNEL_VERSION
 
-  cp -r $CS4237B_PATCHES/sound-isa-cs4237b sound/isa/cs4237b
-  patch -p1 < $CS4237B_PATCHES/integration/sound-isa-Kconfig.patch
-  patch -p1 < $CS4237B_PATCHES/integration/sound-isa-Makefile.patch
+  $TOOLS/add-cs4237b.sh $KERNEL_VERSION
   make oldconfig
   make kernelrelease
   # Make the kernel
