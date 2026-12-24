@@ -63,7 +63,8 @@ stage_inputs()
   rm -rf "$CS4237B_PATCHES/src" "$CS4237B_PATCHES/patches"
   cp -rv "$REPO_DIR/cs4237b/src" "$REPO_DIR/cs4237b/patches" "$CS4237B_PATCHES/"
 
-  mkdir -pv "$CACHE"
+  # Empty for a first build. make-bzImage-modules-tczs.sh fills it.
+  mkdir -pv "$CACHE/$KERNEL_VERSION"
   if [ -d "$REPO_DIR/cache/$KERNEL_VERSION" ]; then
     cp -rv "$REPO_DIR/cache/$KERNEL_VERSION" "$CACHE/"
   fi
