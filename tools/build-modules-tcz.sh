@@ -66,132 +66,37 @@ if [ -z "$EMPTY" ]; then
   sudo rm build
 fi
 
-# Extracting the sound files to create the equivalent alsa-modules-KERNEL.tcz file.
+# Make one NAME-KERNEL.tcz.
+# $1 is the NAME, like alsa-modules.
+# The other parameters are the folders of modules that go in it, like kernel/sound. They
+# are moved out of the modules which go in core.gz.
+make_tcz()
+{
+  TCZ_NAME=$1-$KERNEL_ID
+  shift
+  TCZ_MODULES_PATH=$TCZ_NAME/usr/local/lib/modules/$KERNEL_ID
+
+  for FOLDER in "$@"; do
+    if [ -d $CORE_READY_MODULES_PATH/$KERNEL_ID/$FOLDER ]; then
+      # mv into a folder which exists would make kernel/sound/sound. Only create its parent.
+      mkdir -p "$(dirname $TCZ_MODULES_PATH/$FOLDER)"
+      sudo mv $CORE_READY_MODULES_PATH/$KERNEL_ID/$FOLDER $TCZ_MODULES_PATH/$FOLDER
+    else
+      mkdir -p $TCZ_MODULES_PATH/$FOLDER
+      echo "No modules in $FOLDER. They should be built in the kernel. This tcz is there for the .tcz.dep files which ask for it." >> $TCZ_NAME/readme-$TCZ_NAME.tcz.txt
+    fi
+  done
+
+  mksquashfs $TCZ_NAME $TCZ_NAME.tcz > $TCZ_NAME.tcz.mksquashfs-output.txt 2>&1
+  unsquashfs -l $TCZ_NAME.tcz > $TCZ_NAME.tcz.list.txt 2>&1
+}
+
 cd $RELEASE_DIRECTORY
-ALSA_TCZ_NAME=alsa-modules-$KERNEL_ID
-ALSA_TCZ=$ALSA_TCZ_NAME.tcz
-SOUND_INSTALL_PATH=$ALSA_TCZ_NAME/usr/local/lib/modules/$KERNEL_ID/kernel/sound
-SOUND_MODULES_SOURCE=$CORE_READY_MODULES_PATH/$KERNEL_ID/kernel/sound
-mkdir -p $SOUND_INSTALL_PATH
-# Move the sound modules from core since we'll have them in the alsa-modules-KERNEL.tcz
-if [ -d $SOUND_MODULES_SOURCE ]; then
-  sudo mv $SOUND_MODULES_SOURCE $SOUND_INSTALL_PATH
-else
-  echo "No $SOUND_MODULES_SOURCE. Modules should be built-in the kernel. This tcz is there for compatibility with other .tcz.dep." >> $ALSA_TCZ_NAME/readme-$ALSA_TCZ.txt
-fi
-mksquashfs $ALSA_TCZ_NAME $ALSA_TCZ > $ALSA_TCZ.mksquashfs-output.txt 2>&1
-unsquashfs -l $ALSA_TCZ > $ALSA_TCZ.list.txt 2>&1
-
-# Extracting the wireless files to create wireless-KERNEL.tcz file.
-WIRELESS_TCZ_NAME=wireless-$KERNEL_ID
-WIRELESS_TCZ=$WIRELESS_TCZ_NAME.tcz
-DRIVERS_WIRELESS_INSTALL_PATH=$WIRELESS_TCZ_NAME/usr/local/lib/modules/$KERNEL_ID/kernel/drivers/net/wireless
-DRIVERS_WIRELESS_SOURCE=$CORE_READY_MODULES_PATH/$KERNEL_ID/kernel/drivers/net/wireless
-mkdir -p $DRIVERS_WIRELESS_INSTALL_PATH
-# Move the net/wireless modules from core since we'll have them in the wireless-KERNEL.tcz
-if [ -d $DRIVERS_WIRELESS_SOURCE ]; then
-  sudo mv $DRIVERS_WIRELESS_SOURCE $DRIVERS_WIRELESS_INSTALL_PATH
-else
-  echo "No $DRIVERS_WIRELESS_SOURCE. Modules should be built-in the kernel. This tcz is there for compatibility with other .tcz.dep." >> $WIRELESS_TCZ_NAME/readme-$WIRELESS_TCZ.txt
-fi
-mksquashfs $WIRELESS_TCZ_NAME $WIRELESS_TCZ > $WIRELESS_TCZ.mksquashfs-output.txt 2>&1
-unsquashfs -l $WIRELESS_TCZ > $WIRELESS_TCZ.list.txt 2>&1
-
-# Extracting the ipv6 and netfilter files to create ipv6-netfilter-KERNEL.tcz file.
-IPV6_NETFILTER_TCZ_NAME=ipv6-netfilter-$KERNEL_ID
-IPV6_NETFILTER_TCZ=$IPV6_NETFILTER_TCZ_NAME.tcz
-IPV6_NETFILTER_INSTALL_PATH=$IPV6_NETFILTER_TCZ_NAME/usr/local/lib/modules/$KERNEL_ID/kernel/net
-IPV4_NETFILTER_MODULES_SOURCE=$CORE_READY_MODULES_PATH/$KERNEL_ID/kernel/net/ipv4/netfilter
-IPV4_NETFILTER_MODULES_DESTINATION=$IPV6_NETFILTER_INSTALL_PATH/ipv4/netfilter
-NETFILTER_MODULES_SOURCE=$CORE_READY_MODULES_PATH/$KERNEL_ID/kernel/net/netfilter
-NETFILTER_MODULES_DESTINATION=$IPV6_NETFILTER_INSTALL_PATH/netfilter
-IPV6_MODULES_SOURCE=$CORE_READY_MODULES_PATH/$KERNEL_ID/kernel/net/ipv6
-IPV6_MODULES_DESTINATION=$IPV6_NETFILTER_INSTALL_PATH/ipv6
-mkdir -p $IPV6_NETFILTER_INSTALL_PATH
-mkdir -p $IPV6_NETFILTER_INSTALL_PATH/ipv4/netfilter
-mkdir -p $IPV6_NETFILTER_INSTALL_PATH/ipv6
-mkdir -p $IPV6_NETFILTER_INSTALL_PATH/netfilter
-# Move the net/ipv4/netfilter, net/ipv6, net/netfilter modules from core since we'll have them in the ipv6-netfilter-KERNEL.tcz
-if [ -d $IPV4_NETFILTER_MODULES_SOURCE ]; then
-  sudo mv $IPV4_NETFILTER_MODULES_SOURCE $IPV4_NETFILTER_MODULES_DESTINATION
-else
-  echo "No $IPV4_NETFILTER_MODULES_SOURCE" >> $IPV4_NETFILTER_MODULES_DESTINATION/readme.txt
-fi
-if [ -d $NETFILTER_MODULES_SOURCE ]; then
-  sudo mv $NETFILTER_MODULES_SOURCE $NETFILTER_MODULES_DESTINATION
-else
-  echo "No $NETFILTER_MODULES_SOURCE" >> $NETFILTER_MODULES_DESTINATION/readme.txt
-fi
-if [ -d $IPV6_MODULES_SOURCE ]; then
-  sudo mv $IPV6_MODULES_SOURCE $IPV6_MODULES_DESTINATION
-else
-  echo "No $IPV6_MODULES_SOURCE" >> $IPV6_MODULES_DESTINATION/readme.txt
-fi
-mksquashfs $IPV6_NETFILTER_TCZ_NAME $IPV6_NETFILTER_TCZ > $IPV6_NETFILTER_TCZ.mksquashfs-output.txt 2>&1
-unsquashfs -l $IPV6_NETFILTER_TCZ > $IPV6_NETFILTER_TCZ.list.txt 2>&1
-
-# Extracting the net files to create net-modules-KERNEL.tcz file.
-NET_TCZ_NAME=net-modules-$KERNEL_ID
-NET_TCZ=$NET_TCZ_NAME.tcz
-NET_INSTALL_PATH=$NET_TCZ_NAME/usr/local/lib/modules/$KERNEL_ID/kernel/net
-DRIVERS_NET_INSTALL_PATH=$NET_TCZ_NAME/usr/local/lib/modules/$KERNEL_ID/kernel/drivers/net
-mkdir -p $NET_INSTALL_PATH
-mkdir -p $DRIVERS_NET_INSTALL_PATH
-# Move the net and drivers/net modules from core since we'll have them in the net-modules-KERNEL.tcz
-if [ -d $CORE_READY_MODULES_PATH/$KERNEL_ID/kernel/net ]; then
-  sudo mv $CORE_READY_MODULES_PATH/$KERNEL_ID/kernel/net $NET_INSTALL_PATH
-else
-  echo "No $CORE_READY_MODULES_PATH/$KERNEL_ID/kernel/net" >> $NET_INSTALL_PATH/readme.txt
-fi
-if [ -d $CORE_READY_MODULES_PATH/$KERNEL_ID/kernel/drivers/net ]; then
-  sudo mv $CORE_READY_MODULES_PATH/$KERNEL_ID/kernel/drivers/net $DRIVERS_NET_INSTALL_PATH
-else
-  echo "No $CORE_READY_MODULES_PATH/$KERNEL_ID/kernel/drivers/net" >> $DRIVERS_NET_INSTALL_PATH/readme.txt
-fi
-mksquashfs $NET_TCZ_NAME $NET_TCZ > $NET_TCZ.mksquashfs-output.txt 2>&1
-unsquashfs -l $NET_TCZ > $NET_TCZ.list.txt 2>&1
-
-# Extracting the drivers/usb files to create usb-modules-KERNEL.tcz file.
-USB_TCZ_NAME=usb-modules-$KERNEL_ID
-USB_TCZ=$USB_TCZ_NAME.tcz
-USB_INSTALL_PATH=$USB_TCZ_NAME/usr/local/lib/modules/$KERNEL_ID/kernel/drivers/usb
-mkdir -p $USB_INSTALL_PATH
-# Move the kernel/drivers/usb modules from core since we'll have them in the usb-modules-KERNEL.tcz
-if [ -d $CORE_READY_MODULES_PATH/$KERNEL_ID/kernel/drivers/usb ]; then
-  sudo mv $CORE_READY_MODULES_PATH/$KERNEL_ID/kernel/drivers/usb $USB_INSTALL_PATH
-else
-  echo "No $CORE_READY_MODULES_PATH/$KERNEL_ID/kernel/drivers/usb. Modules should be built-in the kernel. This tcz is there for compatibility with other .tcz.dep." >> $USB_TCZ_NAME/readme-$USB_TCZ.txt
-fi
-mksquashfs $USB_TCZ_NAME $USB_TCZ > $USB_TCZ.mksquashfs-output.txt 2>&1
-unsquashfs -l $USB_TCZ > $USB_TCZ.list.txt 2>&1
-
-# Extracting the drivers/pcmcia files to create pcmcia-modules-KERNEL.tcz file.
-PCMCIA_TCZ_NAME=pcmcia-modules-$KERNEL_ID
-PCMCIA_TCZ=$PCMCIA_TCZ_NAME.tcz
-PCMCIA_INSTALL_PATH=$PCMCIA_TCZ_NAME/usr/local/lib/modules/$KERNEL_ID/kernel/drivers/pcmcia
-PCMCIA_MODULES_SOURCE=$CORE_READY_MODULES_PATH/$KERNEL_ID/kernel/drivers/pcmcia
-mkdir -p $PCMCIA_INSTALL_PATH
-# Move the kernel/drivers/pcmcia modules from core since we'll have them in the pcmcia-modules-KERNEL.tcz
-if [ -d $PCMCIA_MODULES_SOURCE ]; then
-  sudo mv $PCMCIA_MODULES_SOURCE $PCMCIA_INSTALL_PATH
-else
-  echo "No $PCMCIA_MODULES_SOURCE. Modules should be built-in the kernel. This tcz is there for compatibility with other .tcz.dep." >> $PCMCIA_TCZ_NAME/readme-$PCMCIA_TCZ.txt
-fi
-mksquashfs $PCMCIA_TCZ_NAME $PCMCIA_TCZ > $PCMCIA_TCZ.mksquashfs-output.txt 2>&1
-unsquashfs -l $PCMCIA_TCZ > $PCMCIA_TCZ.list.txt 2>&1
-
-# Extracting the drivers/parport files to create parport-modules-KERNEL.tcz file.
-PARPORT_TCZ_NAME=parport-modules-$KERNEL_ID
-PARPORT_TCZ=$PARPORT_TCZ_NAME.tcz
-PARPORT_INSTALL_PATH=$PARPORT_TCZ_NAME/usr/local/lib/modules/$KERNEL_ID/kernel/drivers/parport
-PARPORT_MODULES_SOURCE=$CORE_READY_MODULES_PATH/$KERNEL_ID/kernel/drivers/parport
-mkdir -p $PARPORT_INSTALL_PATH
-# Move the kernel/drivers/parport modules from core since we'll have them in the parport-modules-KERNEL.tcz
-if [ -d $PARPORT_MODULES_SOURCE ]; then
-  sudo mv $PARPORT_MODULES_SOURCE $PARPORT_INSTALL_PATH
-else
-  echo "No $PARPORT_MODULES_SOURCE. Modules should be built-in the kernel. This tcz is there for compatibility with other .tcz.dep." >> $PARPORT_TCZ_NAME/readme-$PARPORT_TCZ.txt
-fi
-mksquashfs $PARPORT_TCZ_NAME $PARPORT_TCZ > $PARPORT_TCZ.mksquashfs-output.txt 2>&1
-unsquashfs -l $PARPORT_TCZ > $PARPORT_TCZ.list.txt 2>&1
-
+make_tcz alsa-modules kernel/sound
+# wireless and ipv6-netfilter have to come before net-modules, which takes what is left in the same folders.
+make_tcz wireless kernel/drivers/net/wireless
+make_tcz ipv6-netfilter kernel/net/ipv4/netfilter kernel/net/netfilter kernel/net/ipv6
+make_tcz net-modules kernel/net kernel/drivers/net
+make_tcz usb-modules kernel/drivers/usb
+make_tcz pcmcia-modules kernel/drivers/pcmcia
+make_tcz parport-modules kernel/drivers/parport
