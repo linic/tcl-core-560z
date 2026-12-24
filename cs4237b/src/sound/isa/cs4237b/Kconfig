@@ -3,7 +3,6 @@
 config SND_CS4237B
 	tristate "Cirrus Logic CS4237B (no control port) driver"
 	depends on PNP
-	select ISAPNP
 	select SND_OPL3_LIB
 	select SND_WSS_LIB
 	select SND_MPU401_UART
