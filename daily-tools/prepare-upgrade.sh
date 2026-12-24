@@ -19,7 +19,7 @@ if [ ! $# -eq 1 ]; then
   exit 1
 fi
 
-if [ ! /home/tc/configuration/sda-tcz-files ]; then
+if [ ! -f /home/tc/configuration/sda-tcz-files ]; then
   echo "Please create the /home/tc/configuration/sda-tcz-files "\
     "file and add the 'sdaX' (replace X with a number) where the "\
     ".tcz files are."

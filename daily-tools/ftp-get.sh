@@ -7,13 +7,13 @@
 # A password file is assumed to exist. Edit to your liking.
 ##################################################################
 
-if [ ! /home/tc/configuration/ftp-password ]; then
+if [ ! -f /home/tc/configuration/ftp-password ]; then
   echo "Please create the /home/tc/configuration/ftp-password "\
     "file and add the password to download files from the FTP server."
   exit 2
 fi
 
-if [ ! /home/tc/configuration/ftp-server-address ]; then
+if [ ! -f /home/tc/configuration/ftp-server-address ]; then
   echo "Please create the /home/tc/configuration/ftp-server-address "\
     "file and add the IP address of your FTP server."
   exit 2

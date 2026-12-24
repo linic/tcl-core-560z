@@ -6,19 +6,19 @@
 ###################################################################
 
 # Check for dependencies.
-if [ ! /home/tc/tools/ftp-get.sh ]; then
+if [ ! -x /home/tc/tools/ftp-get.sh ]; then
   echo "Please make an executable copy of ftp-get.sh available at "\
     "/home/tc/tools/"
   exit 1
 fi
 
-if [ ! /home/tc/configuration/boot-options ]; then
+if [ ! -f /home/tc/configuration/boot-options ]; then
   echo "Please create the /home/tc/configuration/boot-options "\
     "file and add the boot options you need."
   exit 2
 fi
 
-if [ ! /home/tc/configuration/sda-tcz-files ]; then
+if [ ! -f /home/tc/configuration/sda-tcz-files ]; then
   echo "Please create the /home/tc/configuration/sda-tcz-files "\
     "file and add the 'sdaX' (replace X with a number) where the "\
     ".tcz files are."
@@ -136,7 +136,7 @@ else
 fi
 
 # Only backup the extlinux.conf if it hasn't been backed up yet.
-if [ ! extlinux.conf.backup.before.$1.$2 ]; then
+if [ ! -f extlinux.conf.backup.before.$1.$2 ]; then
   sudo cp /mnt/sda1/tce/boot/extlinux/extlinux.conf ./extlinux.conf.backup.before.$1.$2
 fi
 
