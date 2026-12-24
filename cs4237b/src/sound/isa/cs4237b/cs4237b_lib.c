@@ -259,7 +259,6 @@ int snd_cs4237b_create(struct snd_card *card,
 	*rchip = chip;
 	return 0;
 }
-EXPORT_SYMBOL(snd_cs4237b_create);
 
 int snd_cs4237b_pcm(struct snd_wss *chip, int device)
 {
@@ -271,7 +270,6 @@ int snd_cs4237b_pcm(struct snd_wss *chip, int device)
 	chip->pcm->info_flags &= ~SNDRV_PCM_INFO_JOINT_DUPLEX;
 	return 0;
 }
-EXPORT_SYMBOL(snd_cs4237b_pcm);
 
 /*
  *  MIXER
@@ -623,4 +621,3 @@ int snd_cs4237b_mixer(struct snd_wss *chip)
 	}
 	return 0;
 }
-EXPORT_SYMBOL(snd_cs4237b_mixer);
