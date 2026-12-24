@@ -8,7 +8,7 @@ The 560Z has too little RAM to boot recent TinyCore Linux with the stock kernel.
 
 ## Branching
 
-Per COLLAB.md: **never commit directly to `main`**. Always work on a named branch.
+**Never commit directly to `main`**. Always work on a named branch.
 
 ## Build
 
@@ -18,11 +18,9 @@ Artifacts are produced by Docker:
 make          # edit-config → build → publish (copies artifacts to release/)
 ```
 
-Output lands in `release/<kernel>.<tcl-major>.<iteration>/` (e.g. `release/6.12.65.17.1/`).
+Output lands in `release/<kernel>.<tcl-major>.<iteration>/` (e.g. `release/6.18.71.17.1/`).
 
 ## Releasing on GitHub
-
-See `collaboration/RELEASING_ON_GITHUB.md` for the full process. Summary:
 
 1. Verify the release commit and tag name
 2. Create local tag if missing: `git tag <version> <commit>`
@@ -41,7 +39,3 @@ See `collaboration/RELEASING_ON_GITHUB.md` for the full process. Summary:
 
 - `docs/config-6.18-inventory.md`: what each group of options in `.config-6.18` is for
 - `docs/config-6.18-trimming.md`: what could be turned off, and what that would save
-
-## git / SSH
-
-Push operations require a workspace-specific prefix. See `collaboration/COLLAB.md` → "Pushing from this workspace".
