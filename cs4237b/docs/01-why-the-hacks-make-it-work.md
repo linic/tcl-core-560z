@@ -1,15 +1,17 @@
 # Why the cs4236 hacks make sound work on the ThinkPad 560Z
 
-This document explains, change by change, *why* the modifications in
-`cs4237b/` allow the ALSA sound driver to bring up the CS4237B chip on a
+This document explains, change by change, *why* the patches in
+`cs4237b/patches/` allow the ALSA sound driver to bring up the CS4237B chip on a
 ThinkPad 560Z, when the upstream driver fails with:
 
 ```
 cs4236+ chip detected, but control port 0xffffffff is not valid
 ```
 
-It is written as a reference for a later, cleaner Kconfig-based
-integration of the fix.
+The 4.4, 5.10 and 6.12 kernels use these patches. The 6.18 kernel gets
+the `snd-cs4237b` driver instead (`cs4237b/src/`), which rests on the
+same facts: sections 1 and 2 and the changes of section 3.a. See
+[the README](../README.md).
 
 ---
 
@@ -98,8 +100,8 @@ DMA, no interrupts, no sound.
 
 There are four *kinds* of change in the patches. It helps to separate
 them because (a) only the first kind is strictly necessary, and (b)
-the clean Kconfig rewrite can keep most of the rest out of the shared
-code.
+`snd-cs4237b` leaves the rest out, so that it needs no change in the
+shared code.
 
 ### 3.a — Kind 1: Required for sound to work on the 560Z
 
@@ -131,8 +133,8 @@ play sound through the main WSS-side volume/mixer registers.
 These changes are in `wss_lib.c` and `cs4236_lib.c`. They delete code
 paths that are unreachable on the 560Z's hardware, so removing them does
 not break the 560Z — **but they do break every other board that uses
-the same file**. That is why they must not go into shared code in the
-clean rewrite.
+the same file**. That is why `snd-cs4237b` has none of them, and why
+they must never be sent to the kernel's maintainers.
 
 | File        | Removed/simplified code           | Why it is safe on the 560Z *only*                                       |
 | ----------- | --------------------------------- | ----------------------------------------------------------------------- |
@@ -163,17 +165,16 @@ to understand:
 - Adding a named constant `WSS_IA01234_MASK` (`0x1f`) for the 5 least-
   significant bits of the Index Address Register R0.
 
-These are good — keep them — but do them in the *new* module so the
-original stays pristine.
+They would be welcome in the kernel's own `wss_lib.c`, without the
+changes of section 3.b.
 
 ### 3.c.1 — `dev_dbg` → `dev_err` switch
 
 `switch-dev_dbg-to-dev_err.sh` converts every `dev_dbg` call in the
 source to `dev_err`, to force debug messages into the kernel log
 without needing `DEBUG` or dynamic debug. This is useful during
-bring-up but should not ship enabled by default. In the clean rewrite
-this is either reverted or wrapped in a CONFIG_SND_CS4237B_DEBUG-style
-toggle.
+bring-up but should not ship enabled by default. `snd-cs4237b` has
+`CONFIG_SND_CS4237B_DEBUG` for its own messages.
 
 ### 3.d — Kind 4: Behavioural questions flagged by the author
 
@@ -196,9 +197,9 @@ they were unsure about. These deserve follow-up before upstreaming:
    the datasheet section on "Playback Mode Change Enable (PMCE)"
    and "Capture Mode Change Enable (CMCE)" in I16.
 
-3. **`chip->image[CS4231_REC_FORMAT]` not updated in
-   `snd_wss_capture_format()`.** Pre-existing bug? Or intentional
-   because the shadow is updated elsewhere?
+3. **`chip->image[CS4231_REC_FORMAT]` in `snd_wss_capture_format()`.**
+   Not a bug: `snd_wss_out()` updates `chip->image[]` for each register
+   it writes.
 
 4. **Register fill loop in `snd_wss_probe()`.** Writes all 32
    indirect registers from `chip->image`. Author suspects many are
@@ -207,9 +208,9 @@ they were unsure about. These deserve follow-up before upstreaming:
 5. **`mdelay(2)` after the register fill.** Unknown origin. Possibly
    belt-and-suspenders.
 
-These should be investigated but do **not** block the clean rewrite —
-they are pre-existing questions about the original driver that the
-author is now in a better position to answer.
+These are questions about the kernel's own `wss_lib.c`. `snd-cs4237b`
+uses that file as it is, so they matter for it too. Sound works on the
+560Z without an answer.
 
 ---
 
@@ -232,7 +233,7 @@ is an ALSA userland story, not a kernel bug.
 
 ---
 
-## 5. One-sentence summary for the commit message
+## 5. In one sentence
 
 > On the 560Z the CS4237B only exposes the WSS PnP device (`CSC0000`),
 > not the separate Control PnP device (`CSC0010`), so the stock
