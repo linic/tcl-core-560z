@@ -25,10 +25,10 @@
 # Note: for 16.0beta1, core.gz doesn't exist yet. So rootfs.gz must be used.
 # See the Dockerfile for more details about how the modules are replaced.
 CORE_GZ=rootfs.gz
-ITERATION=2
+ITERATION=1
 # This refers to the LOCAL_VERSION variable in the kernel .config file.
 LOCAL_VERSION=-tinycore-560z
-KERNEL_VERSION_TRIPLET=6.18.24
+KERNEL_VERSION_TRIPLET=6.18.71
 TCL_MAJOR_VERSION=17
 # 2026-04 - Changed release_candidates to release when 17.0 will be released.
 # FUTURE - Change release to release_candidates when 18.0 alpha or beta will be released.
