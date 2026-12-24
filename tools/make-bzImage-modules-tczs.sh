@@ -100,9 +100,11 @@ else
   $TOOLS/add-cs4237b.sh $KERNEL_VERSION
   make oldconfig
   make kernelrelease
+  # One job per processor. Tiny Core has no nproc.
+  JOBS=$(grep -c ^processor /proc/cpuinfo)
   # Make the kernel
-  echo "make bzImage...."
-  if ! make bzImage > make.bzImage.log.txt 2>&1; then
+  echo "make bzImage with $JOBS jobs...."
+  if ! make -j"$JOBS" bzImage > make.bzImage.log.txt 2>&1; then
     echo "=== make bzImage FAILED — last 200 lines of make.bzImage.log.txt ==="
     tail -200 make.bzImage.log.txt
     exit 1
@@ -112,7 +114,7 @@ else
   # Make the modules
   if grep -q '^CONFIG_MODULES=y' .config; then
     echo "make modules...."
-    make modules
+    make -j"$JOBS" modules
     $TOOLS/build-modules-tcz.sh $RELEASE_VERSION $KERNEL_ID $KERNEL_NAME
   else
     echo "CONFIG_MODULES is not set: everything is in bzImage."
