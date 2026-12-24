@@ -30,6 +30,10 @@ is_mounted() {
     grep -q " $CHROOT_DIR$1 " /proc/mounts
 }
 
+mounts_in_chroot() {
+    awk -v dir="$CHROOT_DIR/" 'index($2, dir) == 1 { print $2 }' /proc/mounts
+}
+
 cmd_setup() {
     require_root
     [ -f "$ROOTFS" ] || die "Rootfs not found at $ROOTFS"
@@ -86,20 +90,23 @@ cmd_enter() {
 
 cmd_umount() {
     require_root
-    # Unmount in reverse dependency order
-    for d in /dev /sys /proc $(echo "$BIND_DIRS" | tr ' ' '\n' | tail -r 2>/dev/null || echo "$BIND_DIRS" | awk '{for(i=NF;i>=1;i--) printf $i" "}'); do
-        target="$CHROOT_DIR$d"
-        if grep -q " $target " /proc/mounts 2>/dev/null; then
-            umount "$target" && echo "Unmounted $target" || echo "Warning: could not unmount $target"
-        fi
+    # Everything mounted in the chroot, the deepest first: the directories of cmd_mount
+    # and the .tcz files which tce-load mounted.
+    for target in $(mounts_in_chroot | sort -r); do
+        umount "$target" && echo "Unmounted $target" || echo "Warning: could not unmount $target"
     done
 }
 
 cmd_destroy() {
     require_root
     cmd_umount
+    # What is still mounted here is not a copy. It is the host's own /home/tc, /tce or /opt,
+    # and rm would empty it.
+    if [ -n "$(mounts_in_chroot)" ]; then
+        die "Still mounted, nothing deleted. Leave the chroot's shells and try again."
+    fi
     if [ -d "$CHROOT_DIR" ]; then
-        rm -rf "$CHROOT_DIR"
+        rm -rf --one-file-system "$CHROOT_DIR"
         echo "Deleted $CHROOT_DIR"
     else
         echo "$CHROOT_DIR does not exist, nothing to delete."
