@@ -31,7 +31,6 @@
 MODULE_AUTHOR("linic <linic@hotmail.ca>");
 MODULE_LICENSE("GPL");
 MODULE_DESCRIPTION("Cirrus Logic CS4237B (no control port) ALSA driver");
-MODULE_ALIAS("snd-cs4237b");
 
 #define IDENT "CS4237B"
 #define DEV_NAME "cs4237b"
