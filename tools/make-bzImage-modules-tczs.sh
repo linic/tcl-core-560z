@@ -45,6 +45,8 @@ if ! cip_number_check "$CIP_NUMBER"; then
 fi
 
 resolve_kernel_urls "$CIP_NUMBER"
+# package-core-gz.sh needs it to find the cache.
+export KERNEL_VERSION
 if ! get_suffix "$MAJOR.$MINOR.$PATCH"; then
   echo "Cannot determine config suffix for $MAJOR.$MINOR.$PATCH"; exit 1
 fi
@@ -135,6 +137,8 @@ else
 fi
 
 $TOOLS/package-core-gz.sh $RELEASE_VERSION $KERNEL_ID $KERNEL_NAME $CORE_GZ
+# The next build gets the modules which stay in core.gz from here.
+ln -f $RELEASE_DIRECTORY/core-$RELEASE_VERSION.gz $CACHE/$KERNEL_VERSION/core-$KERNEL_VERSION.gz
 # Important to generate the md5sum only after core.gz has been packaged because it checks if the config
 # in the cache matches the current config and if so, then it uses the modules from the core.gz in the cache.
 cd $CACHE/$KERNEL_VERSION

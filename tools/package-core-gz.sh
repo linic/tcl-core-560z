@@ -82,9 +82,9 @@ if md5sum -c $CACHE/$KERNEL_VERSION/.config.md5.txt; then
   echo "$KERNEL_VERSION is available from the $CACHE/$KERNEL_VERSION/"
   mkdir -pv $CACHED_CORE_TEMP_PATH
   cd $CACHED_CORE_TEMP_PATH
-  zcat $CACHE/$KERNEL_VERSION/core-$KERNEL_VERSION | sudo cpio -i -H newc -d
+  zcat $CACHE/$KERNEL_VERSION/core-$KERNEL_VERSION.gz | sudo cpio -i -H newc -d
   if [ -d $CACHED_CORE_TEMP_MODULES_PATH ]; then
-    sudo mv $CACHED_CORE_TEMP_MODULES_PATH/* $CORE_TEMP_MODULES_PATH/
+    sudo mv $CACHED_CORE_TEMP_MODULES_PATH $CORE_TEMP_MODULES_PATH
   fi
 else
   # Copying the module files which are not in *modules-$KERNEL_ID.tcz files to core.gz.
