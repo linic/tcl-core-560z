@@ -108,13 +108,12 @@ else
   # Copying the bzImage which is the kernel
   cp $KERNEL_SOURCE_PATH/arch/x86/boot/bzImage $RELEASE_DIRECTORY/bzImage-$RELEASE_VERSION
   # Make the modules
-  echo "make modules...."
-  #make modules > make.modules.log.txt 2>&1
-  if make modules; then
-    echo "Modules were made successfully."
+  if grep -q '^CONFIG_MODULES=y' .config; then
+    echo "make modules...."
+    make modules
     $TOOLS/build-modules-tcz.sh $RELEASE_VERSION $KERNEL_ID $KERNEL_NAME
   else
-    echo "No modules were made. Check the logs to see if that is normal."
+    echo "CONFIG_MODULES is not set: everything is in bzImage."
     $TOOLS/build-modules-tcz.sh $RELEASE_VERSION $KERNEL_ID $KERNEL_NAME stubs
   fi
   # If there where files built from a previous .config file in the cache, they need to be removed.

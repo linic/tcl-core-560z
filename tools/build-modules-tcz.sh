@@ -42,7 +42,7 @@ mkdir -p $RELEASE_DIRECTORY
 
 cd $HOME_TC/$KERNEL_NAME
 
-if [ -z EMPTY ]; then
+if [ -z "$EMPTY" ]; then
   echo "Modules exist. Running make modules_install..."
   mkdir $INSTALL_MOD_PATH
   make INSTALL_MOD_PATH=$INSTALL_MOD_PATH modules_install
