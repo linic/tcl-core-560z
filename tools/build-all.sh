@@ -162,6 +162,7 @@ cat ./core-$RELEASE_VERSION.gz.md5.txt
 sudo docker cp tcl-core-560z-main-1:$RELEASE_DIRECTORY/core-$RELEASE_VERSION.gz $HOST_CACHE/
 
 sudo docker cp tcl-core-560z-main-1:$CACHE/.config.md5.txt $HOST_CACHE/
+sudo docker cp tcl-core-560z-main-1:$CACHE/cs4237b.md5.txt $HOST_CACHE/
 
 cd ../..
 sudo docker compose --progress=plain -f docker-compose.yml down

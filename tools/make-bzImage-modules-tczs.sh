@@ -62,8 +62,11 @@ if [ ! -d $CACHE/$KERNEL_VERSION ]; then
 fi
 mkdir -p $RELEASE_DIRECTORY
 cp -v $KERNEL_CONFIGS/.config-$SUFFIX $CACHE/$KERNEL_VERSION/.config
+# The kernel in the cache is only good if the sound driver and patches are the same too.
+SOUND_MD5=$HOME_TC/cs4237b.md5.txt
+(cd $CS4237B_PATCHES && find . -type f | sort | xargs md5sum) > $SOUND_MD5
 cd $CACHE/$KERNEL_VERSION
-if md5sum -c $CACHE/$KERNEL_VERSION/.config.md5.txt; then
+if md5sum -c $CACHE/$KERNEL_VERSION/.config.md5.txt && cmp $SOUND_MD5 cs4237b.md5.txt; then
   echo "$KERNEL_VERSION is available from the $CACHE/$KERNEL_VERSION/"
   ln $CACHE/$KERNEL_VERSION/bzImage-$KERNEL_VERSION $RELEASE_DIRECTORY/bzImage-$RELEASE_VERSION
   ln $CACHE/$KERNEL_VERSION/alsa-modules-$KERNEL_ID.tcz $RELEASE_DIRECTORY/alsa-modules-$KERNEL_ID.tcz
@@ -74,8 +77,8 @@ if md5sum -c $CACHE/$KERNEL_VERSION/.config.md5.txt; then
   ln $CACHE/$KERNEL_VERSION/usb-modules-$KERNEL_ID.tcz $RELEASE_DIRECTORY/usb-modules-$KERNEL_ID.tcz
   ln $CACHE/$KERNEL_VERSION/wireless-$KERNEL_ID.tcz $RELEASE_DIRECTORY/wireless-$KERNEL_ID.tcz
 else
-  echo "md5sum -c $CACHE/$KERNEL_VERSION/.config.md5.txt didn't reveal a usable kernel already compiled with " \
-    "this .config-$SUFFIX file. Getting the kernel.tar.xz and building the kernel and modules."
+  echo "No usable kernel in $CACHE/$KERNEL_VERSION compiled with this .config-$SUFFIX and this cs4237b. " \
+    "Getting the kernel.tar.xz and building the kernel and modules."
   # Getting kernel.tar.xz or kernel.tar.gz
   cd $HOME_TC
   curl --remote-name $KERNEL_URL
@@ -138,6 +141,7 @@ $TOOLS/package-core-gz.sh $RELEASE_VERSION $KERNEL_ID $KERNEL_NAME $CORE_GZ
 cd $CACHE/$KERNEL_VERSION
 md5sum .config > .config.md5.txt
 rm -v .config
+cp -v $SOUND_MD5 cs4237b.md5.txt
 echo "Here is what's in the release directory $RELEASE_DIRECTORY:"
 ls -larth $RELEASE_DIRECTORY
 echo "make-bzImage-modules-tczs.sh should have completed successfully at this point."
