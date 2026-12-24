@@ -26,6 +26,7 @@
 #include <linux/time.h>
 #include <linux/wait.h>
 #include <sound/core.h>
+#include <sound/pcm_params.h>
 #include <sound/wss.h>
 #include <sound/asoundef.h>
 #include <sound/initval.h>
@@ -64,46 +65,40 @@ static const unsigned char snd_cs4237b_ext_map[18] = {
  *  PCM
  */
 
-#define CLOCKS 8
-
-static const struct snd_ratnum cs4237b_clocks[CLOCKS] = {
-	{ .num = 16934400, .den_min = 353, .den_max = 353, .den_step = 1 },
-	{ .num = 16934400, .den_min = 529, .den_max = 529, .den_step = 1 },
-	{ .num = 16934400, .den_min = 617, .den_max = 617, .den_step = 1 },
-	{ .num = 16934400, .den_min = 1058, .den_max = 1058, .den_step = 1 },
-	{ .num = 16934400, .den_min = 1764, .den_max = 1764, .den_step = 1 },
-	{ .num = 16934400, .den_min = 2117, .den_max = 2117, .den_step = 1 },
-	{ .num = 16934400, .den_min = 2558, .den_max = 2558, .den_step = 1 },
-	{ .num = 16934400/16, .den_min = 21, .den_max = 192, .den_step = 1 }
+/*
+ *  The sample rates, named like in tables 14 and 15 of the datasheet. The
+ *  chip divides a 16.9344 MHz clock, so some are a little off: 16000 is
+ *  16934400 / 1058 = 16006 Hz. Programs ask for whole, usual numbers, and
+ *  some give up when they don't get one, so offer the names.
+ */
+static const unsigned int cs4237b_rates[] = {
+	5512, 6620, 8000, 9600, 11025, 16000, 18900, 22050,
+	27420, 32000, 33075, 37800, 44100, 48000
 };
 
-static const struct snd_pcm_hw_constraint_ratnums cs4237b_hw_constraints_clocks = {
-	.nrats = CLOCKS,
-	.rats = cs4237b_clocks,
+static const struct snd_pcm_hw_constraint_list cs4237b_hw_constraints_rates = {
+	.count = ARRAY_SIZE(cs4237b_rates),
+	.list = cs4237b_rates,
 };
 
 static int snd_cs4237b_xrate(struct snd_pcm_runtime *runtime)
 {
-	return snd_pcm_hw_constraint_ratnums(runtime, 0, SNDRV_PCM_HW_PARAM_RATE,
-					     &cs4237b_hw_constraints_clocks);
+	return snd_pcm_hw_constraint_list(runtime, 0, SNDRV_PCM_HW_PARAM_RATE,
+					  &cs4237b_hw_constraints_rates);
 }
 
-static unsigned char cs4237b_divisor_to_rate_register(unsigned int divisor)
+/* The value of the registers X12 (capture) and X13 (playback). */
+static unsigned char cs4237b_rate_register(unsigned int rate)
 {
-	switch (divisor) {
-	case 353:	return 1;
-	case 529:	return 2;
-	case 617:	return 3;
-	case 1058:	return 4;
-	case 1764:	return 5;
-	case 2117:	return 6;
-	case 2558:	return 7;
-	default:
-		if (divisor < 21 || divisor > 192) {
-			snd_BUG();
-			return 192;
-		}
-		return divisor;
+	switch (rate) {
+	case 48000:	return 1;	/* 16934400 / 353 */
+	case 32000:	return 2;	/* 16934400 / 529 */
+	case 27420:	return 3;	/* 16934400 / 617 */
+	case 16000:	return 4;	/* 16934400 / 1058 */
+	case 9600:	return 5;	/* 16934400 / 1764 */
+	case 8000:	return 6;	/* 16934400 / 2117 */
+	case 6620:	return 7;	/* 16934400 / 2558 */
+	default:	return 16934400 / 16 / rate;
 	}
 }
 
@@ -111,7 +106,7 @@ static void snd_cs4237b_playback_format(struct snd_wss *chip,
 					struct snd_pcm_hw_params *params,
 					unsigned char pdfr)
 {
-	unsigned char rate = cs4237b_divisor_to_rate_register(params->rate_den);
+	unsigned char rate = cs4237b_rate_register(params_rate(params));
 
 	guard(spinlock_irqsave)(&chip->reg_lock);
 	/* set fast playback format change and clean playback FIFO */
@@ -127,7 +122,7 @@ static void snd_cs4237b_capture_format(struct snd_wss *chip,
 				       struct snd_pcm_hw_params *params,
 				       unsigned char cdfr)
 {
-	unsigned char rate = cs4237b_divisor_to_rate_register(params->rate_den);
+	unsigned char rate = cs4237b_rate_register(params_rate(params));
 
 	guard(spinlock_irqsave)(&chip->reg_lock);
 	/* set fast capture format change and clean capture FIFO */
