@@ -167,6 +167,8 @@ static void snd_cs4237b_resume(struct snd_wss *chip)
 			switch (reg) {
 			case CS4236_EXT_REG:
 			case CS4231_VERSION:
+			case 27:	/* reserved in the CS4237B datasheet */
+			case 29:	/* reserved too */
 				break;
 			default:
 				snd_wss_out(chip, reg, chip->image[reg]);
