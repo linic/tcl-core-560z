@@ -38,9 +38,15 @@ TCL_DOCKER_IMAGE_VERSION=17.x
 # The 560Z's name in ~/.ssh/config, or tc@ADDRESS. See docs/ssh.md.
 HOST_560Z=560z
 
-.PHONY: all edit build install-560z publish trim
+# Where make publish puts the release, and the key it signs with: the file with its public part and
+# its fingerprint.
+GITHUB_URL=https://github.com/linic/tcl-core-560z
+SIGNING_KEY=linic.asc
+SIGNING_KEY_FINGERPRINT=94F088788DDCF62B42051F555A047790CC06309F
 
-all: edit build publish
+.PHONY: all edit build install-560z publish publish-check push-image trim
+
+all: edit build
 
 edit:
 	tools/edit-config.sh ${KERNEL_VERSION_TRIPLET}.${TCL_MAJOR_VERSION}.${ITERATION} ${TCL_DOCKER_IMAGE_VERSION} ${CIP_NUMBER}
@@ -55,6 +61,16 @@ build:
 install-560z:
 	tools/install-560z.sh ${KERNEL_VERSION_TRIPLET}.${TCL_MAJOR_VERSION}.${ITERATION} ${LOCAL_VERSION} ${HOST_560Z} ${CIP_NUMBER}
 
+# Sign the release and publish it on GitHub, once its commit is there.
 publish:
-	tools/publish.sh ${KERNEL_VERSION_TRIPLET}.${TCL_MAJOR_VERSION}.${ITERATION} ${LOCAL_VERSION} ${CIP_NUMBER}
+	tools/publish.sh ${KERNEL_VERSION_TRIPLET}.${TCL_MAJOR_VERSION}.${ITERATION} ${LOCAL_VERSION} ${GITHUB_URL} ${SIGNING_KEY} ${SIGNING_KEY_FINGERPRINT} ${CIP_NUMBER}
 
+# Check what make publish would do, without signing or uploading anything.
+publish-check:
+	DRY_RUN=yes tools/publish.sh ${KERNEL_VERSION_TRIPLET}.${TCL_MAJOR_VERSION}.${ITERATION} ${LOCAL_VERSION} ${GITHUB_URL} ${SIGNING_KEY} ${SIGNING_KEY_FINGERPRINT} ${CIP_NUMBER}
+
+# Push the Docker image that built the release to hub.docker.com.
+IMAGE=linichotmailca/tcl-core-560z
+push-image:
+	sudo docker push ${IMAGE}:${KERNEL_VERSION_TRIPLET}$(if ${CIP_NUMBER},-cip${CIP_NUMBER}).${TCL_MAJOR_VERSION}.${ITERATION}
+	sudo docker push ${IMAGE}:latest

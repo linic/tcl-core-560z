@@ -58,10 +58,10 @@ It takes Docker with Compose, `make` and `sudo`:
 make edit            # asks about the new options of the kernel, then opens menuconfig
 make build           # makes release/RELEASE/
 make install-560z    # copies the release to the 560Z and adds it to its boot menu
-make publish         # signs the files with gpg, copies them to a folder, and can push the Docker image
+make publish         # signs the release and publishes it on GitHub
 ```
 
-`make` does all of it but `install-560z`. The versions are at the top of the [Makefile](./Makefile). They can also be given for one build:
+`make` does the first two. The versions are at the top of the [Makefile](./Makefile). They can also be given for one build:
 
 ```sh
 make edit build KERNEL_VERSION_TRIPLET=6.12.123
@@ -76,8 +76,6 @@ number to each of its [versions](https://git.kernel.org/pub/scm/linux/kernel/git
   menuconfig doesn't find ncurses there.
 - `make build` keeps the kernel in `cache/`. A build with the same configuration and the same sound driver doesn't
   compile it again.
-- `make publish` reads the folder and its owner from `configuration/network_directory` and
-  `configuration/network_directory_owner`.
 - To use your own `rootfs.gz`, put it in `cache/rootfs/`.
 
 `tools/build-locally.sh` builds without Docker, in Tiny Core itself. [testing-env](./testing-env/) runs Tiny Core in a
@@ -99,6 +97,36 @@ default once it works, change the `DEFAULT` line. The menu from before is next t
 
 Without the build machine, the same files from a [release](https://github.com/linic/tcl-core-560z/releases) can go to the
 same places by hand.
+
+## Publishing
+
+`make publish` makes a [GitHub release](https://github.com/linic/tcl-core-560z/releases) of `release/RELEASE/`. It needs
+[gh](https://cli.github.com), signed in with `gh auth login`, and the secret part of the key in `linic.asc`.
+
+```sh
+git add .config-6.18 docker-compose.yml docker-compose.edit-config.yml Makefile
+git commit
+git push
+make publish-check    # says what make publish would do, without signing or uploading
+make publish
+```
+
+The commit comes after the build because `make edit` and `make build` change some of these files. `make publish` refuses a
+release which wasn't built from what's in the last commit: `built-from.txt`, in the release's folder, lists what it was
+built from. It also refuses a commit which isn't on GitHub yet, and a tag which is already on another commit.
+
+The text of the release is `release/RELEASE/README.md`. Without that file, it's a few lines which say where the
+instructions are.
+
+One signature, `SHA256SUMS.sig`, covers every file. To check the files of a release:
+
+```sh
+gpg --import linic.asc
+gpg --verify SHA256SUMS.sig SHA256SUMS
+sha256sum --check SHA256SUMS
+```
+
+`make push-image` pushes the Docker image of the release to hub.docker.com.
 
 ## Sound
 

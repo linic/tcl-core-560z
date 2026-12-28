@@ -15,18 +15,19 @@ The 560Z has too little RAM to boot recent TinyCore Linux with the stock kernel.
 Artifacts are produced by Docker:
 
 ```bash
-make          # edit-config → build → publish (copies artifacts to release/)
+make                 # edit-config → build
+make install-560z    # over ssh, to test it: docs/ssh.md
 ```
 
 Output lands in `release/<kernel>.<tcl-major>.<iteration>/` (e.g. `release/6.18.71.17.1/`).
 
 ## Releasing on GitHub
 
-1. Verify the release commit and tag name
-2. Create local tag if missing: `git tag <version> <commit>`
-3. Push tag: `HOME=/home/linic git push origin <version>`
-4. Run `gh release create` with assets from `release/<version>/`, using `README.md` in that directory as the release body
-5. Exclude `linic.asc` (and `.sig` files if not yet set up in this environment)
+Only linic publishes: `make publish` needs the secret signing key. README.md, "Publishing", has the steps.
+
+- Before that, `make publish-check` can run anywhere: it neither signs nor uploads.
+- The text of the release goes in `release/<version>/README.md`. That folder isn't in git.
+- `tools/build-inputs.sh` lists what a release is built from. A new file that the Dockerfile copies has to be in its list.
 
 ## CS4237B driver
 

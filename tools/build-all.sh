@@ -10,6 +10,9 @@
 # It builds the docker image which builds the custom bzImage,
 # core.gz, .tcz files and their .md5.txt files and copies them
 # in a release/$1.$2 folder (for example release/6.12.11.15.9).
+# The folder also gets SHA256SUMS, the checksums of all of them, and
+# built-from.txt, what they were built from. tools/publish.sh needs
+# both.
 ##################################################################
 
 # Source (include) functions from tools/common.sh
@@ -98,6 +101,9 @@ if [ ! -f docker-compose.yml ] || ! grep -q "$KERNEL_URL" docker-compose.yml || 
     "       - linichotmailca/tcl-core-560z:latest\n" > docker-compose.yml
 fi
 
+# Now, since the files may change while the kernel compiles.
+BUILT_FROM=$(tools/build-inputs.sh)
+
 echo "Requirements are met. Building and getting..."
 echo "  alsa-modules-$KERNEL_ID.tcz"
 echo "  net-modules-$KERNEL_ID.tcz"
@@ -169,4 +175,14 @@ sudo docker cp tcl-core-560z-main-1:$CACHE/cs4237b.md5.txt $HOST_CACHE/
 
 cd ../..
 sudo docker compose --progress=plain -f docker-compose.yml down
+
+release_names "$VERSION_QUINTUPLET" "$LOCAL_VERSION" "$CIP_NUMBER" > /dev/null
+cd $RELEASE_DIRECTORY
+echo "$BUILT_FROM" > built-from.txt
+for FILE in $RELEASE_FILES; do
+  if ! sha256sum $FILE $FILE.md5.txt; then
+    rm SHA256SUMS
+    die "$FILE is missing from $RELEASE_DIRECTORY"
+  fi
+done > SHA256SUMS
 
