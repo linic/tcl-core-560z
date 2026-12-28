@@ -8,10 +8,11 @@
 ##################################################################
 # This script is useful when moving to a new version of tinycore.
 # For example, before moving from 15.x to 16.0beta1, copy the
-# .tcz files in /home/tc/tc15. Then, get the new kernel, core.gz
-# modify the extlinux.conf and reboot. After reboot, install your
-# extensions again and you'll get the extensions from the new
-# release.
+# .tcz files in /home/tc/tc15. Then, on the build machine, run
+# make install-560z to get the new kernel, and reboot. After reboot,
+# install your extensions again and you'll get the extensions from
+# the new release. Start with openssh, or make install-560z can't
+# connect anymore: tce-load -wil openssh && sudo /usr/local/sbin/sshd
 ##################################################################
 
 if [ ! $# -eq 1 ]; then

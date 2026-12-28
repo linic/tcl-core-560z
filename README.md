@@ -55,12 +55,13 @@ The Docker images that built the releases are on
 It takes Docker with Compose, `make` and `sudo`:
 
 ```sh
-make edit       # asks about the new options of the kernel, then opens menuconfig
-make build      # makes release/RELEASE/
-make publish    # signs the files with gpg, copies them to a folder, and can push the Docker image
+make edit            # asks about the new options of the kernel, then opens menuconfig
+make build           # makes release/RELEASE/
+make install-560z    # copies the release to the 560Z and adds it to its boot menu
+make publish         # signs the files with gpg, copies them to a folder, and can push the Docker image
 ```
 
-`make` does the three. The versions are at the top of the [Makefile](./Makefile). They can also be given for one build:
+`make` does all of it but `install-560z`. The versions are at the top of the [Makefile](./Makefile). They can also be given for one build:
 
 ```sh
 make edit build KERNEL_VERSION_TRIPLET=6.12.123
@@ -84,17 +85,20 @@ chroot on Debian for that.
 
 ## Installing on the 560Z
 
-Copy `bzImage-RELEASE` and `core-RELEASE.gz` to the boot partition and add an entry for them in
-`tce/boot/extlinux/extlinux.conf`. The `.tcz` files go in `tce/optional/`.
+`make install-560z` does it from the build machine, with `scp` and `ssh`. [docs/ssh.md](./docs/ssh.md) says how to set up
+both machines for it, once. On the 560Z:
 
-[daily-tools/ftp-get-kernel.sh](./daily-tools/ftp-get-kernel.sh) does all of it, from an FTP server of yours:
+- `bzImage-RELEASE` and `core-RELEASE.gz` go on the boot partition, `sda1`, in `tce/boot/custom/`;
+- the `.tcz` files and their `.md5.txt` go in `tce/optional/`, on the partition which has `tce/`;
+- the boot menu, `tce/boot/extlinux/extlinux.conf`, gets a new entry called `RELEASE`, with the boot options of
+  `/home/tc/configuration/boot-options`.
 
-```sh
-ftp-get-kernel.sh 6.18.71 17.1
-```
+The menu changes last, once every file is there with the right md5. It keeps its other entries and its default one, so the
+previous kernel still starts by itself, and the new one starts when you type or choose its name at boot. To make it the
+default once it works, change the `DEFAULT` line. The menu from before is next to it: `extlinux.conf.before.RELEASE`.
 
-It needs `ftp-get.sh` in `/home/tc/tools/`. It backs up `extlinux.conf` and keeps the old entries, so the previous kernel
-can still be chosen at boot.
+Without the build machine, the same files from a [release](https://github.com/linic/tcl-core-560z/releases) can go to the
+same places by hand.
 
 ## Sound
 
@@ -136,10 +140,10 @@ missing.
 | Script | What it does |
 |---|---|
 | [desktop.sh](./daily-tools/desktop.sh) | Downloads the extensions of the desktop and starts it. |
-| [ftp-get.sh](./daily-tools/ftp-get.sh) | Gets one file from the FTP server. |
-| [ftp-get-kernel.sh](./daily-tools/ftp-get-kernel.sh) | Installs a release from the FTP server. |
 | [get-sound-tczs.sh](./daily-tools/get-sound-tczs.sh) | Downloads the extensions for sound. |
 | [init-sound.sh](./daily-tools/init-sound.sh) | Loads them and restores the volumes. |
+| [install-release.sh](./daily-tools/install-release.sh) | The part of `make install-560z` which runs on the 560Z. It comes through ssh each time: no need to copy it. |
 | [ip.sh](./daily-tools/ip.sh) | Sets the IP address, the default route and the name server. Edit it for your network, also for IPv6. |
 | [net.sh](./daily-tools/net.sh) | Loads the modules of the USB ethernet adapter, for a kernel with modules. |
 | [prepare-upgrade.sh](./daily-tools/prepare-upgrade.sh) | Moves the extensions to a backup folder before changing the version of Tiny Core. |
+| [setup-ssh.sh](./daily-tools/setup-ssh.sh) | Lets the build machine connect with ssh. Run it once: see [docs/ssh.md](./docs/ssh.md). |

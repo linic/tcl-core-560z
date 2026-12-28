@@ -156,3 +156,38 @@ get_suffix()
 
   return 0
 }
+
+# Print $* after the script's name and stop.
+die()
+{
+  echo "${0##*/}: $*" >&2
+  exit 1
+}
+
+# Find the names of a release's files from what the Makefile gives:
+# $1 like 6.18.71.17.1, $2 like -tinycore-560z and, for a CIP kernel
+# only, its number as $3. Sets:
+#   KERNEL_ID         6.18.71-tinycore-560z
+#   RELEASE_VERSION   6.18.71.17.1
+#   RELEASE_DIRECTORY release/6.18.71.17.1
+#   TCZ_FILES         the NAME-KERNEL.tcz files
+#   RELEASE_FILES     the same, with bzImage and core.gz. Each one
+#                     has its FILE.md5.txt next to it.
+release_names()
+{
+  if ! quintuplet_separator "$1" || ! cip_number_check "$3"; then
+    return 1
+  fi
+  if [ -n "$3" ]; then
+    KERNEL_VERSION=$KERNEL_VERSION-cip$3
+  fi
+  KERNEL_ID=$KERNEL_VERSION$2
+  RELEASE_VERSION=$KERNEL_VERSION.$TCL_MAJOR.$ITERATION
+  RELEASE_DIRECTORY=release/$RELEASE_VERSION
+  TCZ_FILES=""
+  for NAME in alsa-modules ipv6-netfilter net-modules parport-modules pcmcia-modules usb-modules wireless; do
+    TCZ_FILES="$TCZ_FILES $NAME-$KERNEL_ID.tcz"
+  done
+  RELEASE_FILES="bzImage-$RELEASE_VERSION core-$RELEASE_VERSION.gz$TCZ_FILES"
+  return 0
+}

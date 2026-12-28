@@ -35,7 +35,10 @@ TCL_MAJOR_VERSION=17
 TCL_RELEASE_TYPE=release
 TCL_DOCKER_IMAGE_VERSION=17.x
 
-.PHONY: all edit build publish trim
+# The 560Z's name in ~/.ssh/config, or tc@ADDRESS. See docs/ssh.md.
+HOST_560Z=560z
+
+.PHONY: all edit build install-560z publish trim
 
 all: edit build publish
 
@@ -47,6 +50,10 @@ trim:
 
 build:
 	tools/build-all.sh ${KERNEL_VERSION_TRIPLET}.${TCL_MAJOR_VERSION}.${ITERATION} ${TCL_RELEASE_TYPE} ${CORE_GZ} ${LOCAL_VERSION} ${TCL_DOCKER_IMAGE_VERSION} ${CIP_NUMBER}
+
+# Copy the release to the 560Z and add it to its boot menu.
+install-560z:
+	tools/install-560z.sh ${KERNEL_VERSION_TRIPLET}.${TCL_MAJOR_VERSION}.${ITERATION} ${LOCAL_VERSION} ${HOST_560Z} ${CIP_NUMBER}
 
 publish:
 	tools/publish.sh ${KERNEL_VERSION_TRIPLET}.${TCL_MAJOR_VERSION}.${ITERATION} ${LOCAL_VERSION} ${CIP_NUMBER}
