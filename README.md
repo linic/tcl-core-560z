@@ -152,6 +152,22 @@ After that, `init-sound.sh` loads the extensions and puts the volumes back.
 
 Still no sound? Try `sudo alsactl init CS4237B`, and turn up the volume with the Fn keys. The volume up key should beep.
 
+## USB
+
+The 560Z needs `acpi_irq_isa=10` in its boot options, or USB is very slow. The kernel would give IRQ 10 to the USB
+controller, but on the 560Z that line never goes quiet. After 100,000 interrupts that nothing answers, the kernel turns
+it off (`irq 10: nobody cared`, then `Disabling IRQ #10` in `dmesg`), and only looks at USB 10 times a second. A `ping`
+through the USB network adapter then takes hundreds of milliseconds, instead of a few. The option says that IRQ 10 is
+taken, so the kernel gives another one to USB.
+
+To check, `uhci_hcd` should be on another line than 10, with a count that goes up:
+
+```sh
+grep uhci /proc/interrupts
+```
+
+[usb-report.sh](./daily-tools/usb-report.sh) collects what it takes to look further.
+
 ## Wifi
 
 The Realtek 8192CU USB adapter works with 5.10. With the 6.x kernels, it times out when it authenticates with the access
@@ -175,3 +191,4 @@ missing.
 | [net.sh](./daily-tools/net.sh) | Loads the modules of the USB ethernet adapter, for a kernel with modules. |
 | [prepare-upgrade.sh](./daily-tools/prepare-upgrade.sh) | Moves the extensions to a backup folder before changing the version of Tiny Core. |
 | [setup-ssh.sh](./daily-tools/setup-ssh.sh) | Lets the build machine connect with ssh. Run it once: see [docs/ssh.md](./docs/ssh.md). |
+| [usb-report.sh](./daily-tools/usb-report.sh) | Prints what it takes to find out why USB is slow: interrupts, devices, pings. |

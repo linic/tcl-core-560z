@@ -37,12 +37,13 @@ mkdir -p ~/configuration
 vi ~/configuration/boot-options
 ```
 
-For example: `nozswap tce=sda2 home=sda2 opt=sda2`.
+For example: `nozswap acpi_irq_isa=10 tce=sda2 home=sda2 opt=sda2`.
 
 - If this boot has `home=` and `opt=`, they have to be there too, or the new entry starts with an empty `/home` and
   `/opt`, in RAM.
 - `nozswap` has to be there with the kernels which have no zram (all but 4.4): without it, Tiny Core waits for zram
   forever.
+- `acpi_irq_isa=10` keeps USB off an interrupt which doesn't work on the 560Z: see [USB](../README.md#usb).
 
 ## 3. On the 560Z: sshd
 
