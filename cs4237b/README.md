@@ -54,6 +54,25 @@ then run `make edit`.
 - **`snd-cs4236` is built in too.** Both want `CSC0000`. `snd-cs4237b`
   starts first, because its line comes first in `sound/isa/Makefile`. The
   stock driver only gets the device if `snd-cs4237b` refused it.
+- **It has to offer whole sample rates.** The chip divides a clock, so its
+  48000 Hz is really 47972.8 Hz. `snd-cs4236` tells ALSA about these
+  fractions (`snd_pcm_hw_constraint_ratnums()`), and `snd-cs4237b` gives a
+  list of whole rates instead (`snd_pcm_hw_constraint_list()`). Before it
+  plays, ALSA asks the driver what the card can do
+  (`SNDRV_PCM_IOCTL_HW_REFINE`), and the fractions make the default device
+  ask far too often:
+
+  | Asked before playing | With fractions | With whole rates |
+  |---|---|---|
+  | `aplay`, one sample rate | 17,000 to 22,000 times | 100 to 115 times |
+  | `mpg123`, which tries many rates | 218,055 times | 950 times |
+  | Wait before `mpg123` plays on the 560Z | almost 60 s | 1 s or less |
+
+  `aplay` also stops with a failed assertion at 16000 and 32000 Hz with the
+  fractions. The device `hw:0,0` has no wait either way: only ALSA's
+  conversions (`plug`, which the default device uses) ask that much. To count
+  the questions (these were counted in QEMU, see "Tested"):
+  `strace -o t mpg123 -q -n 38 your.mp3; grep -c 0xc25c4110 t`.
 - **One line in `dmesg` says that it found the chip:**
   `WSS-side CS4236_VERSION = 0xe8 (chip id 0x08, rev 0x7)`. For the ports,
   the IRQ and the DMA channels, set `CONFIG_SND_CS4237B_DEBUG=y`.
@@ -85,23 +104,26 @@ sudo alsactl store CS4237B
 
 ## Tested
 
-- **On the 560Z:** release 6.18.24.17.2, the first one with `snd-cs4237b`,
-  boots and sound works.
+- **On the 560Z:** release 6.18.71.17.1 boots, the sound is clear, and
+  `mpg123` starts playing in 1 second or less.
 - **In QEMU**, whose CS4231A was changed to answer like a CS4237B without a
   control device, on a Pentium II with 64 MB: 6.18.71 boots, `snd-cs4237b`
   gets the card before the stock driver, the mixer works, and a tone plays
   at the right pitch on both channels. QEMU can't record from this chip.
-- **Not tested on the 560Z:** 6.18.71, and the changes made to the driver
-  since 6.18.24.17.2. Follow the section above first.
+- **Not tested:** recording on the 560Z with 6.18.71.
 
 ## Ideas
 
 - **Turn off `CONFIG_SND_CS4236` in `.config-6.18`.** The 560Z does not need
   it next to `snd-cs4237b`. That saves about 15 KB of kernel.
+- **Give the older kernels whole sample rates too.** The `snd-cs4236` that
+  `patches/` changes still has the fractions, so `mpg123` should wait there
+  as well.
 - **Leave boards with a control device to `snd-cs4236`.** A kernel for other
   machines would need `snd-cs4237b` to refuse when it finds a `CSC0010`.
 - **Send the driver to the kernel.** `sound/` patches go to
-  linux-sound@vger.kernel.org. The clearer names, the comments and the
+  linux-sound@vger.kernel.org. The whole sample rates should help every card
+  that `snd-cs4236` drives. The clearer names, the comments and the
   `snd_wss_wait_delay()` helper of `source-*/sound/isa/wss/wss_lib.c` could
   go too, but not its deletions: other sound cards use that code
   (section 3.b of `docs/01-why-the-hacks-make-it-work.md`).
