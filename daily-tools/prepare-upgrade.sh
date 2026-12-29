@@ -12,7 +12,7 @@
 # make install-560z to get the new kernel, and reboot. After reboot,
 # install your extensions again and you'll get the extensions from
 # the new release. Start with openssh, or make install-560z can't
-# connect anymore: tce-load -wil openssh && sudo /usr/local/sbin/sshd
+# connect anymore: docs/ssh.md, "When it doesn't connect".
 ##################################################################
 
 if [ ! $# -eq 1 ]; then

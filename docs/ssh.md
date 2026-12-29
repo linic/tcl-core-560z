@@ -28,15 +28,21 @@ Host 560z
 
 ## 2. On the 560Z: the boot options
 
-They go in `/home/tc/configuration/boot-options`, on one line. Each new entry of the boot menu gets them after `APPEND`.
-`cat /proc/cmdline` shows the ones of this boot: leave out `BOOT_IMAGE=...` and `initrd=...`, which the boot loader adds.
+They go in `/home/tc/configuration/boot-options`, on one line. Each new entry of the boot menu gets them after
+`APPEND`. `cat /proc/cmdline` shows the ones of this boot: leave out `BOOT_IMAGE=...` and `initrd=...`, which the boot
+loader adds.
 
 ```sh
 mkdir -p ~/configuration
 vi ~/configuration/boot-options
 ```
 
-`nozswap` has to be there with the kernels which have no zram (all but 4.4): without it, Tiny Core waits for zram forever.
+For example: `nozswap tce=sda2 home=sda2 opt=sda2`.
+
+- If this boot has `home=` and `opt=`, they have to be there too, or the new entry starts with an empty `/home` and
+  `/opt`, in RAM.
+- `nozswap` has to be there with the kernels which have no zram (all but 4.4): without it, Tiny Core waits for zram
+  forever.
 
 ## 3. On the 560Z: sshd
 
@@ -59,9 +65,19 @@ sh setup-ssh.sh 560z.pub
 
 Stop the web server with Ctrl+C.
 
-The script downloads `openssh.tcz`, makes the 560Z's own key, starts `sshd` now and at each boot, and saves all of it with
-`filetool.sh -b`. Only keys can connect. If an ssh server is already running, OpenSSH or Dropbear, it only adds the key:
-`make install-560z` works with both.
+The script downloads `openssh.tcz`, makes the 560Z's own key, and starts `sshd` now and at each boot. Only keys can
+connect. If an ssh server is already running, OpenSSH or Dropbear, it only adds the key: `make install-560z` works with
+both.
+
+What it writes is in `/home/tc/.ssh/`, `/opt/ssh/` and `/opt/bootlocal.sh`:
+
+- with `home=` and `opt=` in the boot options, that's on the disk. There's nothing to save, and no need for
+  `filetool.sh`;
+- without them, that's in RAM, and `filetool.sh -b` saves it. The script says so at its end.
+
+Don't use `filetool.sh -b` for a folder which is on the disk. `/opt/.filetool.lst` has `home` and `opt` by default, and
+Tiny Core unpacks the backup over them at each boot: every file goes back to how it was at the last `filetool.sh -b`.
+Take them out of the list first.
 
 It leaves enough memory: on an emulated 560Z with 64 MB, just started, 34 MB are still available during a connection.
 
@@ -77,7 +93,7 @@ ssh shows the 560Z's key and asks if it's the right one. `setup-ssh.sh` showed t
 
 | ssh says | Why |
 |---|---|
-| `Connection refused` | `sshd` isn't running. After [prepare-upgrade.sh](../daily-tools/prepare-upgrade.sh), `openssh.tcz` isn't in `tce/optional/` anymore. On the 560Z: `tce-load -wil openssh`, then `sudo /usr/local/sbin/sshd`. |
+| `Connection refused` | `sshd` isn't running. After [prepare-upgrade.sh](../daily-tools/prepare-upgrade.sh), `openssh.tcz` isn't in `tce/optional/` anymore. On the 560Z: `tce-load -wil openssh`, then `sudo /usr/local/sbin/sshd -f /opt/ssh/sshd_config`. |
 | `Connection timed out` or `No route to host` | The 560Z isn't on the network, or has another address: `ifconfig` shows it, `ip.sh` sets it. |
-| `Permission denied (publickey)` | The 560Z doesn't have the key. Run `setup-ssh.sh` again, then check that `home` is in `/opt/.filetool.lst`, or that `/home` is on the disk. |
+| `Permission denied (publickey)` | The 560Z doesn't have the key, or not anymore. Run `setup-ssh.sh` again: it says if `/home` is in RAM. |
 | `REMOTE HOST IDENTIFICATION HAS CHANGED` | The 560Z has a new key, for example after installing Tiny Core again. If that's why: `ssh-keygen -R 192.168.0.57`. |

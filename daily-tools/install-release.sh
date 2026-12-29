@@ -57,7 +57,7 @@ mount_boot_partition()
 check()
 {
   KILOBYTES=$1
-  [ -s "$BOOT_OPTIONS" ] || die "please create $BOOT_OPTIONS with the boot options you need, like nozswap tce=sda2. They go after APPEND in the boot menu"
+  [ -s "$BOOT_OPTIONS" ] || die "please create $BOOT_OPTIONS with the boot options you need, like nozswap tce=sda2 home=sda2 opt=sda2. They go after APPEND in the boot menu"
   [ -f "$MENU" ] || die "no $MENU, the boot menu"
   # The files arrive in tce/, then each is copied to its place. With tce/ and the boot menu on the
   # same partition, it holds them twice for a while.

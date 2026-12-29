@@ -17,15 +17,22 @@
 #   2. openssh.tcz is downloaded and loaded, now and at each boot;
 #   3. the 560Z gets its own key, and an sshd_config which only
 #      accepts keys: tc has no password, and sudo asks it for none;
-#   4. /opt/bootlocal.sh starts sshd at each boot;
-#   5. filetool.sh saves all of it, since Tiny Core forgets what
-#      isn't in /opt/.filetool.lst.
-# If an ssh server is already running, only 1 and 5 are done.
+#   4. /opt/bootlocal.sh starts sshd at each boot.
+# If an ssh server is already running, only 1 is done.
+#
+# All of it is in /home, /opt and tce/. With home= and opt= in the
+# boot options, they're on the disk, and there's nothing to save.
+# Without them, /home and /opt are in RAM, and the script says so at
+# its end. It doesn't run filetool.sh itself: at each boot, Tiny Core
+# unpacks what filetool.sh saved, and /home and /opt are in the list
+# of what it saves (/opt/.filetool.lst) even when they're on the
+# disk. Their files would go back to how they were at that backup.
 ##################################################################
 
 set -eu
 
-SSH_CONFIGURATION=/usr/local/etc/ssh
+# Not /usr/local/etc/ssh, where sshd looks by default: Tiny Core keeps /usr/local in RAM.
+SSH_CONFIGURATION=/opt/ssh
 HOST_KEY=$SSH_CONFIGURATION/ssh_host_ed25519_key
 
 die()
@@ -43,6 +50,14 @@ add_line()
     [ -z "$(tail -c 1 "$2")" ] || echo | sudo tee -a "$2" > /dev/null
     echo "$1" | sudo tee -a "$2" > /dev/null
   fi
+}
+
+# Is the folder $1 in RAM? df shows a partition, like /dev/sda2, for a folder on the disk.
+is_in_ram()
+{
+  case $(df "$1" | tail -n 1) in
+    /dev/*) return 1 ;;
+  esac
 }
 
 [ $# -eq 1 ] || die "give the build machine's public key, for example: sh setup-ssh.sh 560z.pub"
@@ -66,6 +81,7 @@ else
   [ -x /usr/local/sbin/sshd ] || tce-load -wi openssh
   [ -x /usr/local/sbin/sshd ] || die "openssh.tcz isn't loaded: is the network up?"
 
+  sudo mkdir -p "$SSH_CONFIGURATION"
   # Only an ed25519 key: making an RSA key too would take a Pentium II much longer.
   [ -f "$HOST_KEY" ] || sudo ssh-keygen -q -t ed25519 -N "" -f "$HOST_KEY"
   if [ ! -f "$SSH_CONFIGURATION/sshd_config" ]; then
@@ -79,14 +95,10 @@ END
   fi
 
   # sshd itself, not /usr/local/etc/init.d/openssh, which makes the missing kinds of keys at each boot.
-  add_line /usr/local/sbin/sshd /opt/bootlocal.sh
-  for FILE in "$SSH_CONFIGURATION/sshd_config" "$HOST_KEY" "$HOST_KEY.pub"; do
-    add_line "${FILE#/}" /opt/.filetool.lst
-  done
-  sudo /usr/local/sbin/sshd
+  add_line "/usr/local/sbin/sshd -f $SSH_CONFIGURATION/sshd_config" /opt/bootlocal.sh
+  sudo /usr/local/sbin/sshd -f "$SSH_CONFIGURATION/sshd_config"
 fi
-
-filetool.sh -b || die "filetool.sh couldn't save the files: the next boot won't have them"
+sync
 
 echo
 echo "Ready. This 560Z's addresses:"
@@ -94,4 +106,17 @@ ifconfig | sed -n 's/.*inet addr:\([0-9.]*\).*/  \1/p' | grep -v 127.0.0.1 || ec
 if [ -f "$HOST_KEY.pub" ]; then
   echo "Its key, which ssh shows at the first connection:"
   ssh-keygen -l -f "$HOST_KEY.pub"
+fi
+
+IN_RAM=""
+for FOLDER in /home /opt; do
+  if is_in_ram "$FOLDER"; then
+    IN_RAM="$IN_RAM $FOLDER"
+  fi
+done
+if [ -n "$IN_RAM" ]; then
+  echo
+  echo "In RAM, so the next boot won't have what's there now:$IN_RAM"
+  echo "filetool.sh -b saves it. First, take out of /opt/.filetool.lst the folders"
+  echo "which are on the disk: each boot would put their old files back."
 fi
