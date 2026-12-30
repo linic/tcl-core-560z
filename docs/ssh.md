@@ -43,7 +43,8 @@ For example: `nozswap acpi_irq_isa=10 tce=sda2 home=sda2 opt=sda2`.
   `/opt`, in RAM.
 - `nozswap` has to be there with the kernels which have no zram (all but 4.4): without it, Tiny Core waits for zram
   forever.
-- `acpi_irq_isa=10` keeps USB off an interrupt which doesn't work on the 560Z: see [USB](../README.md#usb).
+- `acpi_irq_isa=10` puts USB on the interrupt where the 560Z really has it. Without it, the network through USB is slow:
+  see [USB](../README.md#usb).
 
 ## 3. On the 560Z: sshd
 

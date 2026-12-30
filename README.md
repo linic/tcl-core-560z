@@ -154,13 +154,17 @@ Still no sound? Try `sudo alsactl init CS4237B`, and turn up the volume with the
 
 ## USB
 
-The 560Z needs `acpi_irq_isa=10` in its boot options, or USB is very slow. The kernel would give IRQ 10 to the USB
-controller, but on the 560Z that line never goes quiet. After 100,000 interrupts that nothing answers, the kernel turns
-it off (`irq 10: nobody cared`, then `Disabling IRQ #10` in `dmesg`), and only looks at USB 10 times a second. A `ping`
-through the USB network adapter then takes hundreds of milliseconds, instead of a few. The option says that IRQ 10 is
-taken, so the kernel gives another one to USB.
+The 560Z needs `acpi_irq_isa=10` in its boot options, or USB is slow. On the 560Z, a `ping` through the USB network
+adapter takes 72 ms on average without it, and 3.6 ms with it.
 
-To check, `uhci_hcd` should be on another line than 10, with a count that goes up:
+The BIOS connects USB to IRQ 11, like every PCI device. The kernel prefers to choose, and takes IRQ 10 for USB. It asks
+the BIOS's ACPI code to change the connection, and this never reaches the chipset: that code has the chipset's PCI
+address wrong until its own `_INI` method corrects it, and the kernel has already noted the wrong one. So the kernel
+listens on IRQ 10, where USB isn't. After 100,000 interrupts that mean nothing, it turns IRQ 10 off (`irq 10: nobody
+cared`, then `Disabling IRQ #10` in `dmesg`), and only looks at USB 10 times a second. The option says that IRQ 10 is
+taken, so the kernel chooses IRQ 11, the right one.
+
+To check, `uhci_hcd` should be on IRQ 11, with a count that goes up:
 
 ```sh
 grep uhci /proc/interrupts
